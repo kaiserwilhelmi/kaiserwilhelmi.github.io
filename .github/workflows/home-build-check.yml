@@ -1,0 +1,17 @@
+name: Home build check
+# index.html, about/index.html and space.js must be exactly what home/build.py makes from home/template.html,
+# so a card added to a built page by hand can't be lost at the next rebuild.
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python3 tools/check_home_build.py

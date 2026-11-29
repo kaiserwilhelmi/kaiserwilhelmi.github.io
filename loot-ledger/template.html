@@ -235,7 +235,7 @@ input[type="checkbox"]{width:18px;height:18px;flex:0 0 18px}
 }
 @media (max-width:560px){
   /* all seven tabs in view, no sideways scrolling */
-  nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}
+  nav.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}
   nav.tabs a{text-align:center;padding:6px 2px;font-size:1rem}
   header.top{padding:6px 8px}
   header.top h1{font-size:1.35rem}
@@ -296,7 +296,7 @@ button.chip:hover{border-color:var(--gold-dim);color:var(--gold)}
 #intro.out{opacity:0;pointer-events:none;transition:opacity .5s steps(6)}
 html.intro-on{overflow:hidden}
 html.intro-on .wrap,html.intro-on .dw-skip{visibility:hidden}
-@media (max-width:560px){h1{font-size:1.6rem}.tile .v{font-size:1.4rem}nav.tabs a{padding:6px 10px}}
+@media (max-width:560px){h1{font-size:1.6rem}.tile .v{font-size:1.4rem}}
 </style>
 <script>
 // Stone wall and stone grain, painted once into two small tiles and handed to the CSS (--tile, --slab).
@@ -523,7 +523,8 @@ function lootIntro(cv, opts){
   raf = requestAnimationFrame(tick);
   return { skip: finish };
 }
-// Plays the dragon every time the page is opened. Any click, tap or key skips it. It does not play when the device asks for less motion.
+// Plays the dragon the first time a visitor opens the page (remembered in this browser). Any click, tap or key skips it.
+// It does not play when the device asks for less motion. "Meet the dragon again" replays it.
 (function(){
   var el = document.getElementById('intro'), root = document.documentElement, run = null, timer = 0;
   function end(){
@@ -543,7 +544,9 @@ function lootIntro(cv, opts){
   el.addEventListener('click', function(){ if(run) run.skip(); });
   window.lootIntroPlay = play;
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!calm) play();
+  var SEEN = 'lootLedger.introSeen', seen = false;
+  try{ seen = localStorage.getItem(SEEN) === '1'; localStorage.setItem(SEEN, '1'); }catch(e){}
+  if(!calm && !seen) play();
   document.addEventListener('DOMContentLoaded', function(){ var b = document.getElementById('introAgain'); if(b) b.onclick = function(){ scrollTo(0, 0); play(); }; });
 })();
 </script>

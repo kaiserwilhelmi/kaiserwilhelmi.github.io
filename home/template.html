@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dawson Wilhelmi · Projects</title>
-<meta name="description" content="Procurement and supply chain analytics projects by Dawson Wilhelmi: forecast method comparison, industry input-cost tracking and supplier scorecard.">
+<meta name="description" content="Procurement and supply chain analytics projects by Dawson Wilhelmi: industry input-cost tracking, supplier scorecard, forecast method comparison, electricity demand forecast and M5 sales forecast.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dawson Wilhelmi">
 <meta property="og:title" content="Dawson Wilhelmi · Projects">
-<meta property="og:description" content="Procurement and supply chain analytics projects by Dawson Wilhelmi: forecast method comparison, industry input-cost tracking and supplier scorecard.">
+<meta property="og:description" content="Procurement and supply chain analytics projects by Dawson Wilhelmi: industry input-cost tracking, supplier scorecard, forecast method comparison, electricity demand forecast and M5 sales forecast.">
 <meta property="og:url" content="https://dawsonwilhelmi.com/">
 <link rel="canonical" href="https://dawsonwilhelmi.com/">
 <meta property="og:image" content="https://dawsonwilhelmi.com/og.png">
@@ -117,6 +117,7 @@ select { background: var(--ink); border: 1px solid var(--rule); border-radius: 6
 .seg button:first-child { border-left: 0; }
 .seg button[aria-pressed="true"] { background: var(--steel); color: #10151a; font-weight: 600; }
 .cap { font-size: 13px; color: var(--faint); }
+.tool .use { margin: 6px 0 0; color: var(--paper); font-size: 16px; }
 
 .sig { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--pencil); white-space: nowrap; }
 .sig i { width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; font: 700 10px var(--f-body); font-style: normal; color: #10151a; background: var(--stable); }
@@ -215,7 +216,7 @@ dialog.pal::backdrop { background: rgba(8, 10, 12, .6); }
 
   <section class="map" aria-labelledby="map-h">
     <div class="maphead"><h2 id="map-h">Cost pressure by industry</h2><span class="asof" id="asof"></span></div>
-    <p class="lede">The costs I track are on the left. The industries that pay for them are on the right, with the hardest hit at the top. Point at either side to follow the lines, and click an industry to see its costs further down.</p>
+    <p class="lede">The costs I track are on the left, grouped by type. The industries that pay for them are on the right, with the hardest hit at the top. The figure beside each industry is how much its typical cost changed over the last 12 months. Each line joins a cost to an industry that buys it, colored by that cost's rating.</p>
     <div class="legend" aria-hidden="true">
       <span><i style="background:var(--alert)"></i>Alert: rising unusually fast</span>
       <span><i style="background:var(--watch)"></i>Watch</span>
@@ -227,27 +228,11 @@ dialog.pal::backdrop { background: rgba(8, 10, 12, .6); }
   </section>
 
   <div class="tools">
-    <article class="tool" id="t-fc">
-      <div class="name">
-        <h2><a href="/forecast-compare/">Forecast Method Comparison</a></h2>
-        <p class="meta">Up to 14 methods · any of the 100 Market Watch series, or your own file</p>
-        <p class="desc">Give it a history and each method has to forecast months it hasn't seen, using nothing but the series' own past. Then it ranks them by how far off they were. The winner changes from one series to the next, so I don't pick a favorite ahead of time. I checked the numbers against a separate Python version.</p>
-        <a class="open" href="/forecast-compare/">Open Forecast Comparison</a>
-        <dl class="facts"><dt>Data</dt><dd>Market Watch series, or a CSV or Excel file you upload</dd></dl>
-      </div>
-      <div class="try">
-        <div class="bar"><label>Series <select id="fc-ser"></select></label><span class="cap">Tested on the last 24 months, 6 months ahead</span></div>
-        <div class="split">
-          <div class="chartbox"><h3 id="fc-ct"></h3><p class="cap" id="fc-cs"></p><div id="fc-chart"></div></div>
-          <div><p class="cap" style="margin-bottom:6px">Ranked by error, lower is better. The forecast is the average of the top three.</p><div class="race" id="fc-race"></div></div>
-        </div>
-      </div>
-    </article>
-
     <article class="tool" id="t-mw">
       <div class="name">
         <h2><a href="/market-watch/">Industry Market Watch</a></h2>
-        <p class="meta" id="mw-meta">17 industries · 80 cost series</p>
+        <p class="use">For deciding when to lock in a price, index a contract to a cost, or wait.</p>
+        <p class="meta" id="mw-meta">17 industries · 80 monthly series · 20 daily and weekly prices</p>
         <p class="desc">Every industry has a page for the costs behind its prices, like materials, wages, fuel, freight and exchange rates. Each cost gets a 6-month forecast, a rating of Alert, Watch or Opportunity, and a short note on what a buyer could do about it.</p>
         <a class="open" id="mw-open" href="/market-watch/">Open Market Watch</a>
         <dl class="facts"><dt>Data</dt><dd>BLS, EIA, Federal Reserve, World Bank, BTS, USDA, Census and USAspending</dd></dl>
@@ -262,6 +247,7 @@ dialog.pal::backdrop { background: rgba(8, 10, 12, .6); }
     <article class="tool" id="t-sc">
       <div class="name">
         <h2><a href="/supplier-scorecard/">Supplier Scorecard</a></h2>
+        <p class="use">For deciding which suppliers to keep, which to work with on fixes, and which to replace.</p>
         <p class="meta">Sample data, or upload your own purchase orders</p>
         <p class="desc">I made up 12 office-supply suppliers and about 2,000 purchase orders, then scored each one for on-time delivery, fill rate, defects, invoice accuracy and price compliance. The chart shows which low scorers are getting the most money.</p>
         <a class="open" href="/supplier-scorecard/">Open Supplier Scorecard</a>
@@ -271,11 +257,198 @@ dialog.pal::backdrop { background: rgba(8, 10, 12, .6); }
         <div class="bar"><div class="seg" id="sc-per" role="group" aria-label="Period"><button type="button" data-m="3">Last 3 mo</button><button type="button" data-m="6">Last 6 mo</button><button type="button" data-m="12">Last 12 mo</button></div>
           <div class="tiers" aria-hidden="true"><span><i style="background:var(--opp)"></i>Preferred</span><span><i style="background:var(--steel)"></i>Approved</span><span><i style="background:var(--watch)"></i>Watch</span><span><i style="background:var(--alert)"></i>Probation</span></div></div>
         <div class="split">
-          <div class="chartbox"><div id="sc-chart"></div><p class="cap">A dot is a supplier. Right means more spend, down means a worse score. Pick one to see why.</p></div>
+          <div class="chartbox"><div id="sc-chart"></div><p class="cap">A dot is a supplier. Further right means more spend, lower means a worse score.</p></div>
           <div class="kp" id="sc-kp" aria-live="polite"></div>
         </div>
       </div>
     </article>
+
+    <article class="tool" id="t-fc">
+      <div class="name">
+        <h2><a href="/forecast-compare/">Forecast Method Comparison</a></h2>
+        <p class="use">For choosing a forecast method I can defend before it goes into a budget or a reorder plan.</p>
+        <p class="meta">Up to 14 methods · any of the 100 Market Watch series (80 monthly, 20 daily and weekly), or your own file</p>
+        <p class="desc">Give it a history and each method has to forecast months it hasn't seen, using nothing but the series' own past. Then it ranks them by how far off they were. The winner changes from one series to the next, so I don't pick a favorite ahead of time. I checked the numbers against a separate Python version.</p>
+        <a class="open" href="/forecast-compare/">Open Forecast Comparison</a>
+        <dl class="facts"><dt>Data</dt><dd>Market Watch series, or a CSV or Excel file you upload</dd></dl>
+      </div>
+      <div class="try">
+        <div class="bar"><label>Series <select id="fc-ser"></select></label><span class="cap">Tested on the last 24 months, 6 months ahead</span></div>
+        <div class="split">
+          <div class="chartbox"><h3 id="fc-ct"></h3><p class="cap" id="fc-cs"></p><div id="fc-chart"></div></div>
+          <div><p class="cap" style="margin-bottom:6px">Ranked by error, lower is better. The forecast is the average of the top three.</p><div class="race" id="fc-race"></div></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="tool" id="t-elec">
+      <div class="name">
+        <h2><a href="/electricity_forecast/">Electricity Demand Forecast</a></h2>
+        <p class="use">For planning around the weeks when each region's power use will run above or below normal.</p>
+        <p class="meta">13 U.S. grid regions · 31 days ahead · new forecast every day</p>
+        <p class="desc">Every day I forecast how much electricity each U.S. grid region will use over the next month, with a range for each day. Each forecast is frozen when it goes out and graded once the Energy Information Administration publishes what actually happened. It uses weather forecasts, past weather, past demand and the calendar.</p>
+        <a class="open" href="/electricity_forecast/">Open the electricity forecast</a>
+        <dl class="facts"><dt>Data</dt><dd>EIA-930 hourly demand, NOAA GEFS weather forecasts</dd></dl>
+      </div>
+      <div class="try">
+        <div class="bar"><span class="cap" id="el-asof"></span><span class="cap">Next 7 days against normal</span></div>
+        <div class="chartbox el-box"><div id="el-map"></div></div>
+        <p class="el-read" id="el-read" aria-live="polite"></p>
+        <div class="el-key" aria-hidden="true"><span><i style="--o:.10"></i>within 2%</span><span><i style="--o:.22"></i>2 to 5%</span><span><i style="--o:.36"></i>5 to 10%</span><span><i style="--o:.50"></i>over 10%</span><span>▲ above · ▼ below</span></div>
+      </div>
+    </article>
+    <style>
+    .el-box svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .el-box .rg { cursor: pointer; outline: none; }
+    .el-box .rg path { transition: fill-opacity .25s, stroke .25s, stroke-width .25s; }
+    .el-box .rg:hover path, .el-box .rg:focus-visible path { stroke: var(--paper, #eef2f8); stroke-width: 1.6; }
+    .el-box .rg[aria-checked="true"] path { stroke: var(--paper, #eef2f8); stroke-width: 2.2; fill-opacity: .62; }
+    .el-box .lbl { pointer-events: none; }
+    .el-read { margin: 0; font-size: 14px; color: var(--pencil, #aab5c7); min-height: 3em; }
+    .el-read b { display: block; color: var(--paper, #eef2f8); font-weight: 600; }
+    .el-read .num { font-family: var(--f-num, "IBM Plex Mono", monospace); color: var(--paper, #eef2f8); }
+    .el-read a { color: var(--steel, #7cc7f2); }
+    .el-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--pencil, #aab5c7); }
+    .el-key span { display: inline-flex; align-items: center; gap: 6px; }
+    .el-key i { width: 12px; height: 9px; border-radius: 2px; border: 1px solid rgba(124, 199, 242, .7); background: rgba(124, 199, 242, var(--o)); }
+    @media (max-width: 600px) { .el-box .dv { display: none; } .el-box .cd { font-size: 30px; } }
+    </style>
+    <script>
+    (function () {
+      var NS = 'http://www.w3.org/2000/svg';
+      var LINKS = [['NW','CAL'],['NW','SW'],['NW','CENT'],['CAL','SW'],['SW','CENT'],['SW','TEX'],['CENT','TEX'],['CENT','MIDW'],['TEX','MIDW'],['MIDW','TEN'],['MIDW','MIDA'],['MIDW','SE'],['TEN','SE'],['TEN','CAR'],['TEN','MIDA'],['SE','FLA'],['SE','CAR'],['CAR','MIDA'],['MIDA','NY'],['NY','NE']];
+      // label anchors (map units) where the centroid sits badly for text
+      var LAB = { NE: [905, 92], NY: [800, 150], MIDA: [770, 262], CAR: [800, 368], FLA: [770, 520], TEN: [650, 352], SE: [690, 430], CAL: [70, 300], SW: [250, 400] };
+      var CLS = function (v) { var a = Math.abs(v); return a < 2 ? .10 : a < 5 ? .22 : a < 10 ? .36 : .50; };
+      var fmt = function (v) { return v.toLocaleString('en-US', { maximumFractionDigits: v < 100 ? 1 : 0 }); };
+      function draw(G, D) {
+        var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var el = document.getElementById('el-map'), read = document.getElementById('el-read');
+        var codes = Object.keys(G.regions).filter(function (c) { return D.regions[c]; });
+        var max = Math.max.apply(null, codes.map(function (c) { return D.regions[c].q50; }));
+        var s = '<svg viewBox="0 0 960 600" role="radiogroup" aria-label="U.S. grid regions, next 7 days against normal. Pick a region for its forecast.">' +
+          '<defs><filter id="el-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+          '<filter id="el-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>' +
+          '<radialGradient id="el-node"><stop offset="0" stop-color="var(--paper, #eef2f8)"/><stop offset=".35" stop-color="var(--steel, #7cc7f2)"/><stop offset="1" stop-color="var(--steel, #7cc7f2)" stop-opacity="0"/></radialGradient></defs>' +
+          '<path d="' + G.nation + '" fill="none" stroke="var(--steel, #7cc7f2)" stroke-width="10" stroke-opacity=".18" filter="url(#el-soft)"/><g class="regs">';
+        codes.forEach(function (c) {
+          var r = D.regions[c], o = r.dev == null ? 0 : CLS(r.dev);
+          var lab = r.dev == null ? 'no normal available' : Math.abs(r.dev).toFixed(1) + '% ' + (r.dev >= 0 ? 'above' : 'below') + ' normal';
+          s += '<g class="rg" data-r="' + c + '" role="radio" tabindex="-1" aria-checked="false" aria-label="' + r.name + ': next 7 days ' + lab + '"><path d="' + G.regions[c].d + '" fill="var(--steel, #7cc7f2)" fill-opacity="' + o + '" stroke="var(--steel, #7cc7f2)" stroke-opacity=".75" stroke-width="1" stroke-linejoin="round"/></g>';
+        });
+        s += '</g><path d="' + G.nation + '" fill="none" stroke="var(--steel, #7cc7f2)" stroke-width="1.4" stroke-opacity=".9" filter="url(#el-glow)" pointer-events="none"/>';
+        // power lines between neighboring regions, with current flowing along them
+        s += '<g pointer-events="none">';
+        LINKS.forEach(function (l, i) {
+          var a = G.regions[l[0]].c, b = G.regions[l[1]].c, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 - Math.hypot(b[0] - a[0], b[1] - a[1]) * .18;
+          var d = 'M' + a[0] + ',' + a[1] + 'Q' + mx.toFixed(0) + ',' + my.toFixed(0) + ' ' + b[0] + ',' + b[1];
+          s += '<path d="' + d + '" fill="none" stroke="var(--steel, #7cc7f2)" stroke-opacity=".22" stroke-width="1.2"/>' +
+               '<path d="' + d + '" fill="none" stroke="var(--steel, #7cc7f2)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 22" filter="url(#el-glow)">' +
+               (reduce ? '' : '<animate attributeName="stroke-dashoffset" from="0" to="' + (i % 2 ? 50 : -50) + '" dur="' + (2.2 + (i % 5) * .35) + 's" repeatCount="indefinite"/>') + '</path>';
+          if (!reduce && i % 3 === 0) s += '<circle r="3" fill="var(--paper, #eef2f8)" filter="url(#el-glow)"><animateMotion dur="' + (3 + (i % 4)) + 's" repeatCount="indefinite" path="' + d + '" keyPoints="' + (i % 2 ? '1;0' : '0;1') + '" keyTimes="0;1" calcMode="linear"/></circle>';
+        });
+        // load centers: size by day-1 demand, gently pulsing
+        codes.forEach(function (c, i) {
+          var p = G.regions[c].c, rr = 6 + 14 * Math.sqrt(D.regions[c].q50 / max);
+          s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + rr.toFixed(1) + '" fill="url(#el-node)" opacity=".9">' +
+               (reduce ? '' : '<animate attributeName="opacity" values=".55;1;.55" dur="' + (2.4 + (i % 4) * .4) + 's" repeatCount="indefinite"/>') + '</circle>';
+        });
+        // labels
+        codes.forEach(function (c) {
+          var r = D.regions[c], p = LAB[c] || [G.regions[c].c[0], G.regions[c].c[1] - 26];
+          var dv = r.dev == null ? '' : (r.dev >= 0 ? '▲ ' : '▼ ') + Math.abs(r.dev).toFixed(1) + '%' + (r.raw ? '*' : '');
+          s += '<g class="lbl" text-anchor="middle" paint-order="stroke" stroke="var(--ink, #080c15)" stroke-width="4" stroke-linejoin="round">' +
+               '<text class="cd" x="' + p[0] + '" y="' + p[1] + '" font-family="var(--f-head, sans-serif)" font-weight="600" font-size="17" fill="var(--paper, #eef2f8)">' + c + '</text>' +
+               '<text class="dv" x="' + p[0] + '" y="' + (p[1] + 18) + '" font-family="var(--f-num, monospace)" font-size="14" fill="var(--paper, #eef2f8)">' + dv + '</text></g>';
+        });
+        s += '</svg>';
+        el.innerHTML = s;
+        var svg = el.firstChild, gs = [].slice.call(svg.querySelectorAll('.rg'));
+        if (reduce && svg.pauseAnimations) svg.pauseAnimations();
+        var day = new Date(D.origin + 'T12:00:00Z');
+        document.getElementById('el-asof').textContent = (D.sample ? 'Sample forecast, ' : 'Forecast issued ') + day.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+        function pick(c, focus) {
+          gs.forEach(function (g) { var on = g.getAttribute('data-r') === c; g.setAttribute('aria-checked', on); g.tabIndex = on ? 0 : -1; if (on) { g.parentNode.appendChild(g); if (focus) g.focus(); } });
+          var r = D.regions[c], dd = new Date(r.d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+          var dv = r.dev == null ? 'no normal to compare with' : '<span class="num">' + Math.abs(r.dev).toFixed(1) + '%</span> ' + (r.dev >= 0 ? 'above' : 'below') + ' normal' + (r.raw ? ' (against the plain five-year average)' : '');
+          read.innerHTML = '<b>' + r.name + '</b>Next 7 days ' + dv + '. ' + dd + ': <span class="num">' + fmt(r.q50) + '</span> GWh, 8 in 10 chance between <span class="num">' + fmt(r.q10) + '</span> and <span class="num">' + fmt(r.q90) + '</span>. <a href="/electricity_forecast/#' + c + '">See the month for ' + r.name + '</a>';
+        }
+        gs.forEach(function (g, i) {
+          var c = g.getAttribute('data-r');
+          g.addEventListener('click', function () { pick(c); });
+          g.addEventListener('keydown', function (e) {
+            var k = codes.indexOf(c), n = codes.length;
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') k = (k + 1) % n; else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') k = (k + n - 1) % n; else return;
+            e.preventDefault(); pick(codes[k], true);
+          });
+        });
+        pick('TEX');
+      }
+      if (window.EL_GEO && window.EL_CARD) draw(window.EL_GEO, window.EL_CARD);
+      else Promise.all(['/electricity_forecast/map.json', '/electricity_forecast/card.json'].map(function (u) { return fetch(u).then(function (r) { return r.json(); }); }))
+        .then(function (a) { draw(a[0], a[1]); }).catch(function () { var t = document.getElementById('t-elec'); if (t) t.querySelector('.try').hidden = true; });
+    })();
+    </script>
+
+    <article class="tool" id="t-m5">
+      <div class="name">
+        <h2><a href="/m5-forecast/">M5 Forecasting</a></h2>
+        <p class="use">For setting store and item order quantities from daily sales forecasts.</p>
+        <p class="meta">30,490 Walmart series · would have placed 27th of 5,582 on Kaggle</p>
+        <p class="desc">The M5 competition asked for 28 days of daily sales for every item in 10 Walmart stores. I worked through it like a work assignment, using only the competition data and methods published before it ended, then submitted the forecasts to Kaggle. The official score came back at 0.55981, which lands 27th of 5,582 teams on the final leaderboard.</p>
+        <a class="open" href="/m5-forecast/">Open the M5 write-up</a>
+        <dl class="facts"><dt>Data</dt><dd>Walmart sales, published for the M5 competition on Kaggle</dd></dl>
+      </div>
+      <div class="try">
+        <div class="bar"><span class="cap">The 28 test days the model never saw, all 10 stores</span></div>
+        <div class="chartbox"><h3>Total daily unit sales</h3><p class="cap">White is what sold, blue is the forecast. Off by 4.5% on an average day.</p><div id="m5-chart"></div></div>
+      </div>
+    </article>
+    <script>
+    (function () {
+      fetch('/m5-forecast/data.json').then(function (r) { return r.json(); }).then(function (d) {
+        var n = d.actual.length, f0 = n - d.forecast.length, a = d.actual.slice(f0);
+        var W = 560, H = 230, L = 46, R = 8, T = 12, B = 30, m = n - f0;
+        var hi = Math.ceil(Math.max.apply(null, a.concat(d.forecast)) / 10000) * 10000;
+        var lo = Math.floor(Math.min.apply(null, a.concat(d.forecast)) / 10000) * 10000;
+        var x = function (i) { return L + i / (m - 1) * (W - L - R); };
+        var y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+        var line = function (vals) { return vals.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(''); };
+        var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="The 28 test days: actual total sales and the forecast">';
+        for (var g = lo; g <= hi; g += 10000) {
+          s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="var(--rule, #25324a)"/>' +
+               '<text x="' + (L - 7) + '" y="' + (y(g) + 4) + '" text-anchor="end" font-size="11" fill="var(--faint, #7d89a1)">' + (g / 1000) + 'k</text>';
+        }
+        for (var k = 0; k < m; k += 7) {
+          var dt = new Date(d.dates[f0 + k] + 'T12:00:00');
+          s += '<text x="' + x(k) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" fill="var(--faint, #7d89a1)">' + dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</text>';
+        }
+        s += '<path d="' + line(a) + '" fill="none" stroke="var(--paper, #eef2f8)" stroke-width="1.7"/>' +
+             '<path d="' + line(d.forecast) + '" fill="none" stroke="var(--steel, #7cc7f2)" stroke-width="2.3"/>' +
+             '<g class="ch" style="display:none"><line y1="' + T + '" y2="' + (H - B) + '" stroke="var(--faint)"/><circle r="4" fill="var(--paper)" stroke="var(--ink-2)" stroke-width="2"/><circle r="4" fill="var(--steel)" stroke="var(--ink-2)" stroke-width="2"/></g>' +
+             '<rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/></svg><div class="tip" hidden></div>';
+        var el = document.getElementById('m5-chart');
+        el.innerHTML = s;
+        var svg = el.firstChild, ch = svg.querySelector('.ch'), dots = ch.querySelectorAll('circle'), tip = el.lastChild;
+        var fm = function (v) { return Math.round(v).toLocaleString('en-US'); };
+        var move = function (e) {
+          var r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+          var i = Math.max(0, Math.min(m - 1, Math.round((px - L) / (W - L - R) * (m - 1))));
+          ch.style.display = '';
+          ch.firstChild.setAttribute('x1', x(i)); ch.firstChild.setAttribute('x2', x(i));
+          dots[0].setAttribute('cx', x(i)); dots[0].setAttribute('cy', y(a[i]));
+          dots[1].setAttribute('cx', x(i)); dots[1].setAttribute('cy', y(d.forecast[i]));
+          var dt = new Date(d.dates[f0 + i] + 'T12:00:00');
+          tip.hidden = false;
+          tip.innerHTML = '<b>' + dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + '</b>Sold <span class="num">' + fm(a[i]) + '</span><br>Forecast <span class="num">' + fm(d.forecast[i]) + '</span>';
+          var sx = x(i) * r.width / W, left = sx > r.width / 2 ? sx - tip.offsetWidth - 12 : sx + 12;
+          tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '4px';
+        };
+        svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move);
+        svg.addEventListener('pointerleave', function () { ch.style.display = 'none'; tip.hidden = true; });
+      });
+    })();
+    </script>
 
   </div>
 
@@ -300,7 +473,7 @@ dialog.pal::backdrop { background: rgba(8, 10, 12, .6); }
   <section class="row">
     <h2>Background</h2>
     <dl class="facts">
-      <div><dt>Now</dt><dd>Controller, Raymond Allyn Business Supplies</dd></div>
+      <div><dt>Now</dt><dd>Controller at Raymond Allyn Business Supplies, an office furniture company, for the past 2 years</dd></div>
       <div><dt>Education</dt><dd>Supply chain degree, California State University San Marcos · Graduating Dec 2026</dd></div>
       <div><dt>Focus</dt><dd>Supplier performance, spend analysis, cost forecasting</dd></div>
       <div><dt>Location</dt><dd>San Diego County, CA</dd></div>
@@ -321,7 +494,7 @@ dialog.pal::backdrop { background: rgba(8, 10, 12, .6); }
   <section class="row" id="skills">
     <h2>Skills</h2>
     <div class="skills">
-      <div><h3>Procurement &amp; finance</h3><ul><li>Vendor management &amp; supplier evaluation</li><li>Spend tracking &amp; analysis</li><li>SAP Ariba supplier invoicing</li><li>QuickBooks, payroll and California sales tax returns</li><li>Watching bank payments for fraud</li></ul></div>
+      <div><h3>Procurement &amp; finance</h3><ul><li>Vendor management &amp; supplier evaluation</li><li>Spend tracking &amp; analysis</li><li>SAP Ariba</li><li>QuickBooks, payroll and California sales tax returns</li><li>Watching bank payments for fraud</li></ul></div>
       <div><h3>Analytics</h3><ul><li>Python (pandas, data cleaning, forecasting)</li><li>KPI &amp; scorecard design</li><li>Market &amp; cost index tracking</li><li>Dashboards (HTML / JavaScript)</li><li>Excel</li></ul></div>
       <div><h3>Operations</h3><ul><li>Process documentation</li><li>Automation with GitHub Actions</li></ul></div>
     </div>
@@ -334,7 +507,7 @@ dialog.pal::backdrop { background: rgba(8, 10, 12, .6); }
 </div>
 
 <dialog class="pal" id="pal" aria-label="Search">
-  <input id="pal-q" type="search" placeholder="Search a tool, an industry or a cost, like diesel or copper" autocomplete="off" aria-controls="pal-list">
+  <input id="pal-q" type="search" aria-label="Search the site" placeholder="Search a tool, an industry or a cost, like diesel or copper" autocomplete="off" aria-controls="pal-list">
   <ul id="pal-list" role="listbox"></ul>
   <div class="hint">Up and down to move, Enter to open, Esc to close</div>
 </dialog>
@@ -564,8 +737,8 @@ document.addEventListener("keydown", e => { const tag = (e.target.tagName || "")
 function headMW() {
   $("mw-ind").innerHTML = inds.map(d => `<option value="${d.slug}">${esc(d.name)}</option>`).join("");
   const cnt = s => drivers.filter(k => D.series[k].sig === s).length, b = D.built.slice(0, 10);
-  $("asof").textContent = `${drivers.length} cost series · ${cnt("Alert")} Alert · ${cnt("Watch")} Watch · ${cnt("Opportunity")} Opportunity · updated ${MON[+b.slice(5, 7) - 1]} ${+b.slice(8, 10)}, ${b.slice(0, 4)}`;
-  $("mw-meta").textContent = `${inds.length} industries · ${drivers.length} cost series`;
+  $("asof").textContent = `${drivers.length} monthly cost series · ${cnt("Alert")} Alert · ${cnt("Watch")} Watch · ${cnt("Opportunity")} Opportunity · updated ${MON[+b.slice(5, 7) - 1]} ${+b.slice(8, 10)}, ${b.slice(0, 4)}`;
+  $("mw-meta").textContent = `${inds.length} industries · ${drivers.length} monthly series · 20 daily and weekly prices`;
 }
 $("mw-ind").addEventListener("change", e => setInd(e.target.value));
 headMW(); state.ind = inds[0].slug;

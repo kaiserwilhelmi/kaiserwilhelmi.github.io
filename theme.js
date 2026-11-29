@@ -39,11 +39,11 @@ if (document.body) sky(); else addEventListener("DOMContentLoaded", sky);
                and the cost map draws in from the costs across to the industries.
      About: San Diego's coordinates tune in under the heading each time the About view opens.
      Page not found: a small satellite drifts across the sky.
-     Market Watch overview: the summary cards power on one after another and their figures count up.
+     Market Watch overview: the summary cards power on one after another.
      Market Watch industry pages: each cost's sparkline draws left to right and its latest point pops in.
-     M5 Forecasting: the leaderboard place counts down from 5,582nd to 27th.
-   Each one stays out of the way (nothing to click, no delay before the page can be used), ends with every word and number
-   exactly as the page wrote it, uses theme colors only, and is skipped for visitors who ask for reduced motion.
+     M5 Forecasting: a glint passes over the leaderboard place.
+   Each one stays out of the way (nothing to click, no delay before the page can be used), never changes a word or number
+   the page wrote (so a background tab, a link preview or a screen reader always gets the real figures), uses theme colors only, and is skipped for visitors who ask for reduced motion.
    The styles they use are at the end of /theme.css. */
 (function () {
 "use strict";
@@ -57,18 +57,6 @@ const wait = sel => new Promise(res => { const t0 = performance.now(); (function
 // wait until an element is on screen
 const seen = el => new Promise(res => { if (!("IntersectionObserver" in window)) return res();
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); res(); } }, { threshold: 0.1 }); io.observe(el); });
-// count a figure up (or down) to the value shown, then put the page's own text back
-function count(el, dur) {
-  const orig = el.textContent, m = orig.match(/[-+−]?\d[\d,]*\.?\d*/); if (!m) return;
-  const target = parseFloat(m[0].replace(/,/g, "").replace("−", "-")), dec = (m[0].split(".")[1] || "").length, comma = m[0].includes(",");
-  const fmt = v => { let s = Math.abs(v).toFixed(dec); if (comma) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    return (v < 0 ? (m[0][0] === "−" ? "−" : "-") : m[0][0] === "+" ? "+" : "") + s; };
-  el.setAttribute("aria-label", orig); const t0 = performance.now();
-  (function step(now) { const t = Math.min(1, (now - t0) / dur);
-    el.textContent = orig.replace(m[0], fmt(target * (1 - Math.pow(1 - t, 3))));
-    if (t < 1) requestAnimationFrame(step); else { el.textContent = orig; el.removeAttribute("aria-label"); } })(t0);
-}
-
 // Projects: the meteor
 async function meteor(first) {
   const globe = document.getElementById("globe"); if (!globe) return;
@@ -137,7 +125,6 @@ async function powerOn() {
   document.querySelectorAll(".kpis .card, .strip .kpi").forEach((c, i) => {
     const d = 120 + i * 110; c.classList.add("dw-fx-power"); c.style.setProperty("--dw-fx-d", d + "ms");
     c.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 420, delay: d, fill: "backwards" });
-    c.querySelectorAll(".n, .v").forEach(n => { if (/\d/.test(n.textContent)) setTimeout(() => count(n, 800), d); });
     setTimeout(() => c.classList.remove("dw-fx-power"), d + 1400);
   });
 }
@@ -155,16 +142,11 @@ async function sparklines() {
   });
 }
 
-// M5 Forecasting: the leaderboard place counts down to 27th
-async function climb() {
+// M5 Forecasting: a glint passes over the leaderboard place, once it is on screen
+async function glint() {
   const v = [...document.querySelectorAll(".fig .v")].find(e => /^\d+(st|nd|rd|th) of 5,582/.test(e.textContent.trim())); if (!v) return;
-  await sleep(300);
-  const orig = v.textContent, top = parseInt(orig.replace(/^\D*/, ""), 10), t0 = performance.now();
-  const ord = n => n.toLocaleString("en-US") + ({ 1: "st", 2: "nd", 3: "rd" }[(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || "th");
-  v.setAttribute("aria-label", orig); v.style.fontVariantNumeric = "tabular-nums";
-  (function f(now) { const t = Math.min(1, (now - t0) / 1800), n = Math.round(5582 - (5582 - top) * (1 - Math.pow(1 - t, 4)));
-    v.textContent = orig.replace(/^(\s*)\d+(st|nd|rd|th)/, "$1" + ord(n));
-    if (t < 1) requestAnimationFrame(f); else { v.textContent = orig; v.removeAttribute("aria-label"); v.parentElement.classList.add("dw-fx-glint"); } })(t0);
+  await seen(v); await sleep(300);
+  v.parentElement.classList.add("dw-fx-glint");
 }
 
 function start() {
@@ -173,7 +155,7 @@ function start() {
   else if (document.getElementById("v-home")) { projects(); about(); }
   else if (/^\/market-watch\/$/.test(path)) powerOn();
   else if (/^\/market-watch\/[a-z0-9-]+\/$/.test(path)) sparklines();
-  else if (/^\/m5-forecast\/$/.test(path)) climb();
+  else if (/^\/m5-forecast\/$/.test(path)) glint();
 }
 if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
 })();
