@@ -129,6 +129,7 @@ select { background: var(--ink); border: 1px solid var(--rule); border-radius: 6
 .drv:first-child { border-top: 0; }
 .drv:hover { background: var(--ink-3); }
 .drv[aria-pressed="true"] { background: var(--ink-3); box-shadow: inset 2px 0 0 var(--steel); }
+.drv .xm { color: var(--alert); font-size: 11px; }
 .drv .nm { font-size: 14px; color: var(--paper); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drv .chg { font-size: 13px; text-align: right; }
 .drv svg { display: block; }
@@ -232,7 +233,7 @@ dialog.pal::backdrop { background: rgba(8, 10, 12, .6); }
       <div class="name">
         <h2><a href="/market-watch/">Industry Market Watch</a></h2>
         <p class="use">For deciding when to lock in a price, index a contract to a cost, or wait.</p>
-        <p class="meta" id="mw-meta">17 industries · 80 monthly series · 20 daily and weekly prices</p>
+        <p class="meta" id="mw-meta">17 industries · 80 monthly series · 20 agency spot prices</p>
         <p class="desc">Every industry has a page for the costs behind its prices, like materials, wages, fuel, freight and exchange rates. Each cost gets a 6-month forecast, a rating of Alert, Watch or Opportunity, and a short note on what a buyer could do about it.</p>
         <a class="open" id="mw-open" href="/market-watch/">Open Market Watch</a>
         <dl class="facts"><dt>Data</dt><dd>Bureau of Labor Statistics, Energy Information Administration, Federal Reserve, World Bank, Bureau of Transportation Statistics, U.S. Department of Agriculture, Census Bureau and USAspending.gov</dd></dl>
@@ -267,7 +268,7 @@ dialog.pal::backdrop { background: rgba(8, 10, 12, .6); }
       <div class="name">
         <h2><a href="/forecast-compare/">Forecast Method Comparison</a></h2>
         <p class="use">For choosing a forecast method I can defend before it goes into a budget or a reorder plan.</p>
-        <p class="meta">Up to 14 methods · any of the 100 Market Watch series (80 monthly, 20 daily and weekly), or your own file</p>
+        <p class="meta">Up to 14 methods · any of the 100 Market Watch series (80 monthly, 20 agency spot prices), or your own file</p>
         <p class="desc">Give it a history and each method has to forecast months it hasn't seen, using nothing but the series' own past. Then it ranks them by how far off they were. The winner changes from one series to the next, so I don't pick a favorite ahead of time. I checked the numbers against a separate Python version.</p>
         <a class="open" href="/forecast-compare/">Open Forecast Comparison</a>
         <dl class="facts"><dt>Data</dt><dd>Market Watch series, or a CSV or Excel file you upload</dd></dl>
@@ -529,6 +530,8 @@ function fmt(v, u) {
   return (Math.abs(v) >= 100 ? v.toFixed(1) : v.toFixed(Math.abs(v) < 10 ? 3 : 2)) + " " + u;
 }
 const SIGC = { Alert: "!", Watch: "▲", Opportunity: "↓", Stable: "–" };
+/* Market Watch home.json gives "x": [side, price, date, lo, hi] when a series' newest daily or weekly price is outside its 80% range for that month */
+const xText = s => s.x ? `Newest daily or weekly price ${fmt(s.x[1], s.u)} on ${MON[+s.x[2].slice(5, 7) - 1]} ${+s.x[2].slice(8)} is ${s.x[0]} this month's 80% range of ${fmt(s.x[3], s.u)} to ${fmt(s.x[4], s.u)}.` : "";
 const sigHtml = s => `<span class="sig ${s}"><i aria-hidden="true">${SIGC[s]}</i>${s}</span>`;
 const chgHtml = v => `<span class="chg num ${v > 0.05 ? "up" : v < -0.05 ? "dn2" : "fl2"}"><span class="a" aria-hidden="true">${v > 0.05 ? "▲" : v < -0.05 ? "▼" : "●"}</span>${pct(v)}</span>`;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -630,7 +633,7 @@ function drawMap() {
     let best = drivers[0]; drivers.forEach(k => { if (Math.abs(dy[k] - py) < Math.abs(dy[best] - py)) best = k; });
     const s = D.series[best], feeds = inds.filter(d => d.s.includes(best));
     focus(`[data-s="${best}"]`, () => feeds.forEach(d => svg.querySelector(`.irow[data-i="${d.slug}"]`).classList.add("on")));
-    tip.hidden = false; tip.innerHTML = `<b>${esc(s.n)}</b>${sigHtml(s.sig)}<br><span class="num">${esc(fmt(s.l, s.u))}</span> in ${mLab(s.lm)}<br><span class="num">${pct(s.raw12)}</span> over 12 months<br>Feeds ${feeds.length} ${feeds.length === 1 ? "industry" : "industries"}`;
+    tip.hidden = false; tip.innerHTML = `<b>${esc(s.n)}</b>${sigHtml(s.sig)}<br><span class="num">${esc(fmt(s.l, s.u))}</span> in ${mLab(s.lm)}<br><span class="num">${pct(s.raw12)}</span> over 12 months<br>Feeds ${feeds.length} ${feeds.length === 1 ? "industry" : "industries"}${s.x ? "<br>" + esc(xText(s)) : ""}`;
     tip.style.left = ((xd + 16) * r.width / W) + "px"; tip.style.top = Math.max(0, Math.min(r.height - tip.offsetHeight, dy[best] * r.height / H - 20)) + "px"; return best; };
   dh.addEventListener("pointermove", overDrv); dh.addEventListener("pointerleave", rest);
   dh.addEventListener("click", e => { const k = overDrv(e), d = inds.find(q => q.s.includes(k)); if (d) { setInd(inds.find(q => q.slug === state.ind && q.s.includes(k)) ? state.ind : d.slug, true, k); } });
@@ -651,10 +654,10 @@ function renderMW() {
   $("mw-open").textContent = "Open " + (SHORT[d.name] || d.name); $("mw-open").href = "/market-watch/" + d.slug + "/";
   const ord = d.s.slice().sort((a, b) => D.series[b].m12 - D.series[a].m12);
   $("mw-list").innerHTML = ord.map(k => { const s = D.series[k];
-    return `<button type="button" class="drv" data-s="${k}" aria-pressed="${k === state.drv}"><span class="nm">${esc(s.n)}</span>${sigHtml(s.sig)}${chgHtml(s.m12)}${spark(s.h, s.f, s.sig)}</button>`; }).join("");
+    return `<button type="button" class="drv" data-s="${k}" aria-pressed="${k === state.drv}"><span class="nm">${esc(s.n)}${s.x ? ` <span class="xm" title="${esc(xText(s))}">newest price ${s.x[0]} range</span>` : ""}</span>${sigHtml(s.sig)}${chgHtml(s.m12)}${spark(s.h, s.f, s.sig)}</button>`; }).join("");
   const s = D.series[state.drv];
   $("mw-ct").textContent = s.n;
-  $("mw-cs").innerHTML = `<span class="num">${esc(fmt(s.l, s.u))}</span> in ${mLab(s.lm)} · <span class="num">${pct(s.raw12)}</span> over 12 months${s.p12 !== null ? " · a bigger 12-month move than " + s.p12 + " of every 100 since 2004" : ""}`;
+  $("mw-cs").innerHTML = `<span class="num">${esc(fmt(s.l, s.u))}</span> in ${mLab(s.lm)} · <span class="num">${pct(s.raw12)}</span> over 12 months${s.p12 !== null ? " · a bigger 12-month move than " + s.p12 + " of every 100 since 2004" : ""}${s.x ? " · " + esc(xText(s)) : ""}`;
   lineChart($("mw-chart"), { vals: s.h, start: s.h0, fc: s.f, unit: s.u, aria: `${s.n}, last 48 months and a 6-month forecast` });
 }
 $("mw-list").addEventListener("click", e => { const b = e.target.closest(".drv"); if (b) { state.drv = b.dataset.s; renderMW(); } });
@@ -738,7 +741,7 @@ function headMW() {
   $("mw-ind").innerHTML = inds.map(d => `<option value="${d.slug}">${esc(d.name)}</option>`).join("");
   const cnt = s => drivers.filter(k => D.series[k].sig === s).length, b = D.built.slice(0, 10);
   $("asof").textContent = `${drivers.length} monthly cost series · ${cnt("Alert")} Alert · ${cnt("Watch")} Watch · ${cnt("Opportunity")} Opportunity · updated ${MON[+b.slice(5, 7) - 1]} ${+b.slice(8, 10)}, ${b.slice(0, 4)}`;
-  $("mw-meta").textContent = `${inds.length} industries · ${drivers.length} monthly series · 20 daily and weekly prices`;
+  $("mw-meta").textContent = `${inds.length} industries · ${drivers.length} monthly series · 20 agency spot prices`;
 }
 $("mw-ind").addEventListener("change", e => setInd(e.target.value));
 headMW(); state.ind = inds[0].slug;

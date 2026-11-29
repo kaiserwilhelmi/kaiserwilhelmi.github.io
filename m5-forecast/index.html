@@ -83,17 +83,17 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
       <h1>Forecasting 30,490 Walmart products at once</h1>
       <p>The M5 competition asked for 28 days of daily unit sales for every item in 10 Walmart stores. 5,582 teams made its final leaderboard in 2020. I worked through the same problem in 2026 under two rules: only the competition data, and only methods published before the competition ended. Then I submitted my forecasts to Kaggle to get the official score.</p>
       <p>Kaggle scored the model 0.55981 on the hidden test period. On the frozen final leaderboard that lands between 26th and 27th of 5,582 teams. Late entries get no official rank, so I say it would have placed 27th.</p>
-      <p>In plain terms, the forecast of total daily sales was off by about 4.5% on an average day, and the score would have put it in the top 1% of teams. On the score below, lower is better.</p>
+      <p>In plain terms, on the 28 days before the hidden period (25 April to 22 May 2016), the forecast of total daily sales was off by about 4.5% on an average day. On the hidden period itself, the score would have put it in the top 1% of teams. On the score below, lower is better.</p>
       <div class="figures">
         <div class="fig"><div class="v">0.55981</div><div class="k">Official Kaggle score (WRMSSE, lower is better)</div></div>
         <div class="fig"><div class="v">27th of 5,582</div><div class="k">Where the score lands on the final leaderboard</div></div>
-        <div class="fig"><div class="v">4.5%</div><div class="k">Average miss on total daily sales, 28 days out</div></div>
+        <div class="fig"><div class="v">4.5%</div><div class="k">Average miss on total daily sales, 25 April to 22 May 2016</div></div>
       </div>
     </section>
 
     <section aria-labelledby="h-chart">
       <h2 id="h-chart">The forecast against what really sold</h2>
-      <p>This is the test the model was graded on. It saw sales through 24 April 2016 and had to forecast the next 28 days. The score also counts 30,489 more series like this, down to single items, plus every total in between.</p>
+      <p>This is the public test period, the 28 days just before the hidden one. The model saw sales through 24 April 2016 and had to forecast the next 28 days, and Kaggle's public score for it, 0.58972, matches my own. Actual sales for the hidden period were never published, so it can't be drawn. The score also counts 30,489 more series like this, down to single items, plus every total in between.</p>
       <div class="chartbox">
         <h3>Total daily unit sales, all 10 stores</h3>
         <p class="cap">Eight weeks of history, then the 28 forecast days. Sales step up at month starts, when SNAP food benefits arrive.</p>
@@ -121,7 +121,7 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
           <tr><td>Benchmark</td><td>Official exponential smoothing benchmark</td><td class="r num">0.671</td></tr>
         </tbody>
       </table>
-      <p class="cap" style="color:var(--faint, #7d89a1); font-size:13.5px; max-width:640px">Every score in this table is on the final test period, 25 April to 22 May 2016. The benchmark score is computed from the improvement percentages reported in the results paper, which did not print it directly.</p>
+      <p class="cap" style="color:var(--faint, #7d89a1); font-size:13.5px; max-width:640px">Every score in this table is on the hidden final test period, 23 May to 19 June 2016. The benchmark score is computed from the improvement percentages reported in the results paper, which did not print it directly.</p>
     </section>
 
     <section aria-labelledby="h-how">
