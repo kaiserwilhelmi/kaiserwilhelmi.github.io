@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M5 Forecasting · Dawson Wilhelmi</title>
 <meta name="description" content="A sales forecasting model for the M5 competition dataset, scored 0.55981 on Kaggle's private period, 27th of 5,582 teams on the final leaderboard.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dawson Wilhelmi">
+<meta property="og:title" content="M5 Forecasting">
+<meta property="og:description" content="A sales forecasting model for the M5 competition dataset, scored 0.55981 on Kaggle's private period, 27th of 5,582 teams on the final leaderboard.">
+<meta property="og:url" content="https://dawsonwilhelmi.com/m5-forecast/">
+<link rel="canonical" href="https://dawsonwilhelmi.com/m5-forecast/">
+<meta property="og:image" content="https://dawsonwilhelmi.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/theme.css">
@@ -55,6 +65,9 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
 .steps { margin: 0; padding-left: 1.2em; }
 .steps li { margin-bottom: 10px; }
 .steps b { color: var(--paper, #eef2f8); font-weight: 600; }
+.refs { padding-left: 1.2em; font-size: 14.5px; }
+.refs li { margin-bottom: 8px; }
+.refs a { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -70,16 +83,17 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
       <h1>Forecasting 30,490 Walmart products at once</h1>
       <p>The M5 competition asked for 28 days of daily unit sales for every item in 10 Walmart stores. 5,582 teams made its final leaderboard in 2020. I worked through the same problem in 2026 under two rules: only the competition data, and only methods published before the competition ended. Then I submitted my forecasts to Kaggle to get the official score.</p>
       <p>Kaggle scored the model 0.55981 on the hidden test period. On the frozen final leaderboard that lands between 26th and 27th of 5,582 teams. Late entries get no official rank, so I say it would have placed 27th.</p>
+      <p>In plain terms, on the 28 days before the hidden period (25 April to 22 May 2016), the forecast of total daily sales was off by about 4.5% on an average day. On the hidden period itself, the score would have put it in the top 1% of teams. On the score below, lower is better.</p>
       <div class="figures">
         <div class="fig"><div class="v">0.55981</div><div class="k">Official Kaggle score (WRMSSE, lower is better)</div></div>
         <div class="fig"><div class="v">27th of 5,582</div><div class="k">Where the score lands on the final leaderboard</div></div>
-        <div class="fig"><div class="v">4.5%</div><div class="k">Average miss on total daily sales, 28 days out</div></div>
+        <div class="fig"><div class="v">4.5%</div><div class="k">Average miss on total daily sales, 25 April to 22 May 2016</div></div>
       </div>
     </section>
 
     <section aria-labelledby="h-chart">
       <h2 id="h-chart">The forecast against what really sold</h2>
-      <p>This is the test the model was graded on. It saw sales through 24 April 2016 and had to forecast the next 28 days. The score also counts 30,489 more series like this, down to single items, plus every total in between.</p>
+      <p>This is the public test period, the 28 days just before the hidden one. The model saw sales through 24 April 2016 and had to forecast the next 28 days, and Kaggle's public score for it, 0.58972, matches my own. Actual sales for the hidden period were never published, so it can't be drawn. The score also counts 30,489 more series like this, down to single items, plus every total in between.</p>
       <div class="chartbox">
         <h3>Total daily unit sales, all 10 stores</h3>
         <p class="cap">Eight weeks of history, then the 28 forecast days. Sales step up at month starts, when SNAP food benefits arrive.</p>
@@ -87,7 +101,7 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
         <div class="keys">
           <span><i style="border-color:var(--paper, #eef2f8)"></i>Actual sales</span>
           <span><i style="border-color:var(--steel, #7cc7f2)"></i>My forecast</span>
-          <span><i style="border-color:var(--faint, #7d89a1); border-top-style:dashed"></i>Same weekday last year, the competition benchmark</span>
+          <span><i style="border-color:var(--faint, #7d89a1); border-top-style:dashed"></i>Same weekday last week (seasonal naive), a competition benchmark</span>
         </div>
       </div>
     </section>
@@ -107,14 +121,14 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
           <tr><td>Benchmark</td><td>Official exponential smoothing benchmark</td><td class="r num">0.671</td></tr>
         </tbody>
       </table>
-      <p class="cap" style="color:var(--faint, #7d89a1); font-size:13.5px; max-width:640px">The benchmark score is computed from the improvement percentages reported in the results paper, which did not print it directly.</p>
+      <p class="cap" style="color:var(--faint, #7d89a1); font-size:13.5px; max-width:640px">Every score in this table is on the hidden final test period, 23 May to 19 June 2016. The benchmark score is computed from the improvement percentages reported in the results paper, which did not print it directly.</p>
     </section>
 
     <section aria-labelledby="h-how">
       <h2 id="h-how">How I built it</h2>
       <ol class="steps">
         <li><b>Set the test before touching models.</b> Four 28-day practice windows from the past, and a rule fixed in advance: a change stays only if it helps on average and wins at least 3 of the 4 windows. The real test period was scored once, at the end.</li>
-        <li><b>Beat the simple methods first.</b> Croston-style intermittent demand methods times each item's own weekday pattern scored 0.69. Every model after that had to earn its keep against 0.69, not against the easy 0.89 benchmark.</li>
+        <li><b>Beat the simple methods first.</b> On the four practice windows, the best simple method (TSB, a Croston-style method for items that sell only now and then, times each item's own weekday pattern) scored 0.692. Seasonal naive, a competition benchmark, scored 0.903 on the same windows. Every model after that had to beat 0.692.</li>
         <li><b>Gradient-boosted trees, one model per store and forecast week.</b> LightGBM with a Poisson loss, fed recent sales, calendar and events, SNAP days, prices and out-of-stock streaks. Forecasting each week ahead with its own model beat both one big model and day-by-day chaining.</li>
         <li><b>Make the levels agree.</b> Item forecasts added up disagree with forecasts of store and department totals, so a second model forecasts the totals and the two are reconciled. That one step improved the score more than any feature.</li>
         <li><b>Verify everything twice.</b> The scorer, the features and the final numbers each have an independent second implementation. My own holdout score matched Kaggle's public score to four decimal places: 0.5897 against 0.58972.</li>
@@ -125,6 +139,18 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
     <section aria-labelledby="h-data">
       <h2 id="h-data">Data</h2>
       <p>Walmart daily sales for 3,049 products in 10 stores across California, Texas and Wisconsin, 2011 to 2016, with prices, calendar events and SNAP days. Published for the M5 competition by the University of Nicosia's MOFC and hosted on <a href="https://www.kaggle.com/competitions/m5-forecasting-accuracy">Kaggle</a>. Leaderboard scores from the competition's final private leaderboard; results analysed in Makridakis, Spiliotis &amp; Assimakopoulos (2022), International Journal of Forecasting.</p>
+    </section>
+
+    <section aria-labelledby="h-refs">
+      <h2 id="h-refs">References</h2>
+      <ul class="refs">
+        <li>Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine. <i>Annals of Statistics</i> 29(5), 1189-1232. <a href="https://doi.org/10.1214/aos/1013203451">doi:10.1214/aos/1013203451</a></li>
+        <li>Hyndman, R. J., Ahmed, R. A., Athanasopoulos, G. and Shang, H. L. (2011). Optimal combination forecasts for hierarchical time series. <i>Computational Statistics &amp; Data Analysis</i> 55(9), 2579-2589. <a href="https://doi.org/10.1016/j.csda.2011.03.006">doi:10.1016/j.csda.2011.03.006</a></li>
+        <li>Ke, G. et al. (2017). LightGBM: a highly efficient gradient boosting decision tree. <i>Advances in Neural Information Processing Systems</i> 30, 3146-3154. <a href="https://papers.nips.cc/paper/6907-lightgbm-a-highly-efficient-gradient-boosting-decision-tree">NeurIPS proceedings</a></li>
+        <li>Makridakis, S., Spiliotis, E. and Assimakopoulos, V. (2022). M5 accuracy competition: results, findings, and conclusions. <i>International Journal of Forecasting</i> 38(4), 1346-1364. <a href="https://doi.org/10.1016/j.ijforecast.2021.11.013">doi:10.1016/j.ijforecast.2021.11.013</a></li>
+        <li>Teunter, R. H., Syntetos, A. A. and Babai, M. Z. (2011). Intermittent demand: linking forecasting to inventory obsolescence. <i>European Journal of Operational Research</i> 214(3), 606-615. <a href="https://doi.org/10.1016/j.ejor.2011.05.018">doi:10.1016/j.ejor.2011.05.018</a></li>
+      </ul>
+      <p>The full list is in the report.</p>
     </section>
   </main>
 

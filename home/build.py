@@ -28,8 +28,9 @@ HERE = Path(__file__).resolve().parent
 MW = Path(os.environ.get("MW_REPO") or HERE / ".." / ".." / "market-watch").resolve()
 SC = Path(os.environ.get("SC_REPO") or HERE / ".." / ".." / "supplier-scorecard").resolve()
 MW_DATA = Path(os.environ.get("MW_DATA_DIR") or MW / "data")
-sys.path[:0] = [str(MW), str(SC)]
+sys.path[:0] = [str(HERE), str(MW), str(SC)]
 from home_summary import summary   # noqa: E402  (market-watch)
+from render import render          # noqa: E402  (this folder)
 import score as S                  # noqa: E402  (supplier-scorecard)
 
 D = summary(json.loads((MW_DATA / "analytics.json").read_text()))
@@ -53,37 +54,8 @@ D["kpis"] = {k: list(v) for k, v in S.KPIS.items()}
 D["fc"] = json.loads((HERE / "fc.json").read_text())
 
 blob = json.dumps(D, separators=(",", ":")).replace("</", "<\\/")
-page = (HERE / "template.html").read_text()
-assert page.count("/*__DATA__*/null") == 1
-page = page.replace("/*__DATA__*/null", blob)
-
-# Browsers keep each file for a few minutes. Stamp the shared scripts, the theme and the font list with a short hash of their
-# contents, so a page never runs with an older copy of either one after an update.
-import hashlib   # noqa: E402
-space = (HERE / "space.src.js").read_text()
-assert space.count("/*__LAND__*/null") == 1
-space = space.replace("/*__LAND__*/null", (HERE / "land.json").read_text().strip())
-(HERE.parent / "space.js").write_text(space)
-for ref, text in (("/space.js", space), ("/fonts/fonts.css", (HERE.parent / "fonts" / "fonts.css").read_text()),
-                  ("/theme.css", (HERE.parent / "theme.css").read_text()), ("/theme.js", (HERE.parent / "theme.js").read_text())):
-    assert page.count(f'"{ref}"') == 1, ref
-    page = page.replace(f'"{ref}"', f'"{ref}?v={hashlib.sha256(text.encode()).hexdigest()[:10]}"')
-(HERE.parent / "index.html").write_text(page)
-
-# the same page, opened on the About view
-ABOUT_DESC = "About Dawson Wilhelmi: controller and supply chain student focused on procurement analytics."
-HOME_DESC = ("Procurement and supply chain analytics projects by Dawson Wilhelmi: forecast method comparison, "
-             "industry input-cost tracking and supplier scorecard.")
-swaps = [('<html lang="en" data-view="hero">', '<html lang="en" data-view="about">', 1),
-         ("<title>Dawson Wilhelmi · Projects</title>", "<title>Dawson Wilhelmi · About</title>", 1),
-         ('<meta property="og:title" content="Dawson Wilhelmi · Projects">', '<meta property="og:title" content="Dawson Wilhelmi · About">', 1),
-         (f'content="{HOME_DESC}"', f'content="{ABOUT_DESC}"', 2),
-         ('<meta property="og:url" content="https://dawsonwilhelmi.com/">', '<meta property="og:url" content="https://dawsonwilhelmi.com/about/">', 1),
-         ('<link rel="canonical" href="https://dawsonwilhelmi.com/">', '<link rel="canonical" href="https://dawsonwilhelmi.com/about/">', 1)]
-about = page
-for old, new, n in swaps:
-    assert about.count(old) == n, old
-    about = about.replace(old, new)
-(HERE.parent / "about" / "index.html").write_text(about)
-print(f"index.html and about/index.html written ({len(page):,} bytes each; Market Watch data built {D['built']}, "
+out = render(blob)
+for rel, text in out.items():
+    (HERE.parent / rel).write_text(text)
+print(f"index.html and about/index.html written ({len(out['index.html']):,} bytes each; Market Watch data built {D['built']}, "
       f"{len(D['series'])} series, {len(D['ind'])} industries)")
