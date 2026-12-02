@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murky Cube · Dawson Wilhelmi</title>
+<meta name="description" content="Murky Cube, a free Monte Carlo simulation add-in for desktop Excel on Windows: assumptions, forecasts, decision tables, optimization, distribution fitting and sensitivity charts.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dawson Wilhelmi">
+<meta property="og:title" content="Murky Cube">
+<meta property="og:description" content="Murky Cube, a free Monte Carlo simulation add-in for desktop Excel on Windows: assumptions, forecasts, decision tables, optimization, distribution fitting and sensitivity charts.">
+<meta property="og:url" content="https://dawsonwilhelmi.com/murky-cube/">
+<link rel="canonical" href="https://dawsonwilhelmi.com/murky-cube/">
+<meta property="og:image" content="https://dawsonwilhelmi.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/theme.css">
+<style>
+/* Page on the site theme. Colors, fonts, the header, the skip link and the stars come from /theme.css and /theme.js.
+   Read them only through the theme names, with a fallback after the comma. */
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--ink, #080c15); color: var(--paper, #eef2f8); font: 16px/1.6 var(--f-body, "IBM Plex Sans", -apple-system, "Segoe UI", Arial, sans-serif); overflow-x: clip; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 max(16px, 4vw); }
+h1, h2, h3 { font-family: var(--f-head, "Space Grotesk", "IBM Plex Sans", -apple-system, "Segoe UI", Arial, sans-serif); font-weight: 600; letter-spacing: -0.015em; margin: 0; }
+.dw-site { margin-bottom: 0; }
+a { color: var(--steel, #7cc7f2); }
+footer { margin-top: 56px; padding: 24px 0 48px; border-top: 1px solid var(--rule, #25324a); color: var(--faint, #7d89a1); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.num { font-family: var(--f-num, "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace); font-variant-numeric: tabular-nums; }
+
+.hero { padding: 56px 0 36px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px 56px; align-items: start; }
+@media (max-width: 880px) { .hero { grid-template-columns: 1fr; padding-top: 40px; } }
+.hero h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; margin-bottom: 14px; }
+.hero .lede { font-size: 19px; color: var(--paper, #eef2f8); margin: 0 0 14px; max-width: 34em; }
+.hero p { color: var(--pencil, #aab5c7); margin: 0 0 12px; max-width: 38em; }
+.get { background: rgba(14, 20, 34, .82); border: 1px solid var(--rule, #25324a); border-radius: 8px; padding: 20px; }
+.get .open { display: flex; justify-content: center; align-items: center; min-height: 48px; padding: 0 18px; background: rgba(124, 199, 242, .14); border: 1px solid var(--steel, #7cc7f2); color: var(--paper, #eef2f8); border-radius: 4px; text-decoration: none; font-weight: 600; transition: background .15s; }
+.get .open:hover { background: rgba(124, 199, 242, .26); }
+.get .alt { display: block; margin-top: 10px; font-size: 14px; }
+.get dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 18px 0 0; font-size: 14px; }
+.get dt { color: var(--faint, #7d89a1); } .get dd { margin: 0; color: var(--pencil, #aab5c7); }
+
+section.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 12px 48px; padding: 36px 0; border-top: 1px solid var(--rule, #25324a); }
+@media (max-width: 820px) { section.row { grid-template-columns: 1fr; } }
+section.row > h2 { font-size: 24px; line-height: 1.25; }
+section.row p { margin: 0 0 12px; color: var(--pencil, #aab5c7); }
+section.row p:last-child { margin-bottom: 0; }
+.small { font-size: 14px; color: var(--faint, #7d89a1); }
+
+.feat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 36px; }
+@media (max-width: 640px) { .feat { grid-template-columns: 1fr; } }
+.feat h3 { font-size: 16px; margin-bottom: 4px; }
+.feat ul, ul.plain { margin: 0; padding-left: 1.1em; color: var(--pencil, #aab5c7); }
+.feat li, ul.plain li { margin: 3px 0; }
+ol.steps { margin: 0 0 14px; padding-left: 1.4em; color: var(--pencil, #aab5c7); }
+ol.steps li { margin: 6px 0; padding-left: 4px; }
+ol.steps b, ul.plain b, .feat b { color: var(--paper, #eef2f8); font-weight: 600; }
+h3.sub { font-size: 17px; margin: 22px 0 6px; } h3.sub:first-child { margin-top: 0; }
+.refs { font-size: 14px; color: var(--pencil, #aab5c7); padding-left: 1.1em; margin: 0; }
+.refs li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<a class="dw-skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="dw-site">
+    <a class="dw-me" href="/">Dawson Wilhelmi</a>
+    <nav aria-label="Site"><a href="/">Projects</a><a href="/about/">About</a></nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+  <section class="hero">
+    <div>
+      <h1>Murky Cube</h1>
+      <p class="lede">A free Monte Carlo simulation add-in for Excel on Windows.</p>
+      <p>Our operations course at CSU San Marcos teaches risk analysis with a commercial simulation add-in for Excel. I built Murky Cube as a free alternative, so my classmates and I can do the same work in our own copy of Excel.</p>
+      <p>You mark the uncertain inputs in a workbook, mark the outputs you care about, and Murky Cube recalculates the workbook thousands of times with sampled inputs. Then it shows the spread of outcomes, the chance of hitting a target, and which inputs matter most.</p>
+    </div>
+    <aside class="get" aria-label="Download">
+      <a class="open" href="https://github.com/kaiserwilhelmi/murky-cube/releases/latest/download/MurkyCube.xlam">Download MurkyCube.xlam</a>
+      <a class="alt" href="https://github.com/kaiserwilhelmi/murky-cube/releases/latest/download/LandedCost-sample.xlsx">Sample workbook (made-up numbers)</a>
+      <dl>
+        <dt>Version</dt><dd class="num">0.9.0</dd>
+        <dt>Needs</dt><dd>Desktop Excel 2016 or later on Windows, 32-bit or 64-bit. Not Excel for Mac, the web or a phone.</dd>
+        <dt>Cost</dt><dd>Free</dd>
+        <dt>Releases</dt><dd><a href="https://github.com/kaiserwilhelmi/murky-cube/releases">All versions and notes</a></dd>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="row" aria-labelledby="h-what">
+    <h2 id="h-what">What it does</h2>
+    <div class="feat">
+      <div><h3>Define the model</h3><ul>
+        <li><b>Assumptions</b> on input cells, from 22 distributions: normal, lognormal, triangular, uniform, PERT, beta, gamma, Weibull, exponential, logistic, Student t, Gumbel, Pareto, binomial, Poisson, geometric, negative binomial, hypergeometric, discrete uniform, yes/no and custom tables</li>
+        <li>Parameters as numbers, cells, range names or formulas, including ones that change each trial</li>
+        <li>Entry by percentiles, for example P10, most likely and P90</li>
+        <li>Truncation of any distribution</li>
+        <li><b>Decision variables</b> and <b>forecasts</b> with targets</li>
+        <li>Rank correlations, with a check and repair for impossible combinations</li>
+      </ul></div>
+      <div><h3>Run it</h3><ul>
+        <li>Monte Carlo or Latin hypercube sampling, with a seed so the same model gives the same answer</li>
+        <li>Start, pause, stop, reset and single step, from the ribbon or a small run window</li>
+        <li>Precision control: stop once the mean, SD or a percentile is known closely enough</li>
+        <li>Your inputs are always put back after a run, even if it is stopped or hits an error</li>
+      </ul></div>
+      <div><h3>Read the results</h3><ul>
+        <li>Frequency, cumulative and reverse cumulative charts</li>
+        <li>Statistics, percentiles and a precision column for each</li>
+        <li>The chance of landing in a range, or the bound for a given chance</li>
+        <li>Process capability metrics</li>
+        <li>Extract data to a sheet and a printable report</li>
+      </ul></div>
+      <div><h3>Analyze</h3><ul>
+        <li>Sensitivity by rank correlation and contribution to variance</li>
+        <li>Tornado, spider, scatter, overlay and trend charts</li>
+        <li>Distribution fitting to data, ranked by Anderson-Darling, K-S or chi-square</li>
+        <li>Batch fitting of several columns, with their correlations</li>
+        <li>Scenario analysis and bootstrap</li>
+      </ul></div>
+      <div><h3>Decide</h3><ul>
+        <li>Decision tables over one or two decision variables</li>
+        <li>An optimizer for a forecast's mean, a percentile or a chance, with constraints and requirements</li>
+        <li>Efficient frontier</li>
+        <li>Two-dimensional simulation, to keep uncertainty and variability apart</li>
+      </ul></div>
+      <div><h3>Forecast and extend</h3><ul>
+        <li>Time series forecasting with exponential smoothing, ARIMA and regression, pasted back as values or as assumptions</li>
+        <li>A distribution library shared across workbooks</li>
+        <li>Worksheet functions and a macro interface for your own VBA</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="h-limits">
+    <h2 id="h-limits">Limits</h2>
+    <ul class="plain">
+      <li><b>Same answers within sampling error, not trial for trial.</b> Murky Cube uses its own random number generator (MRG32k3a), so a model run here and in a commercial add-in gives statistics that agree within the usual Monte Carlo noise, not identical trial values. More trials narrow the gap.</li>
+      <li>Murky Cube works with any workbook. If one was already set up in a commercial add-in, its cells have to be marked again in Murky Cube, because it can't read that add-in's saved settings.</li>
+      <li>Windows only. The chart pictures use a Windows feature that Excel for Mac does not have.</li>
+      <li>Not built yet: fitting a distribution to a forecast's results, locking parameters in a batch fit, multiplicative seasonality in the time series tool, and a separate data analysis tool.</li>
+      <li>The forecast window has to be closed before you go back to the workbook. The run window does not.</li>
+      <li>Formulas typed into parameter boxes use English function names and commas.</li>
+    </ul>
+  </section>
+
+  <section class="row" aria-labelledby="h-install">
+    <h2 id="h-install">Installing</h2>
+    <div>
+      <ol class="steps">
+        <li>Download <b>MurkyCube.xlam</b> and save it in a folder you will keep, such as <b>Documents\Excel Add-ins</b>. Don't leave it in Downloads or inside a zip file.</li>
+        <li>Right-click the file, choose <b>Properties</b>, tick <b>Unblock</b> at the bottom of the General tab, and click <b>OK</b>. Windows marks downloaded files, and Excel blocks the macros in them until you do this. If there is no Unblock box, the file is already fine.</li>
+        <li>Open Excel and go to <b>File &gt; Options &gt; Add-ins</b>.</li>
+        <li>At the bottom, set <b>Manage</b> to <b>Excel Add-ins</b> and click <b>Go</b>.</li>
+        <li>Click <b>Browse</b>, pick MurkyCube.xlam, and click <b>OK</b>. Make sure <b>Murky Cube</b> is ticked and click <b>OK</b> again.</li>
+      </ol>
+      <p>A Murky Cube tab now shows on the ribbon every time Excel starts. You don't need administrator rights, Python or any change to Excel's macro settings. To try it, open the sample workbook and click <b>Start</b> on the Murky Cube tab.</p>
+      <p>If the tab doesn't show, or Excel says macros from this file are blocked, the file still needs unblocking: close Excel and repeat step 2. Instead of unblocking, you can add the folder as a trusted location in <b>File &gt; Options &gt; Trust Center &gt; Trust Center Settings &gt; Trusted Locations</b>. A school or work computer may block add-in macros altogether, and only IT can change that.</p>
+
+      <h3 class="sub">Updates</h3>
+      <p>When Excel starts, Murky Cube reads one small file from this site, <a href="/murky-cube/version.json">version.json</a>, and shows a note if a newer version is out. The request carries no name, version number or anything else about you, and nothing shows when you're offline. To turn it off, clear <b>Check for a newer Murky Cube version when Excel starts</b> in <b>Run preferences</b>. <b>About</b> on the ribbon shows your version and can check on demand.</p>
+      <p>To update, close Excel, download the new MurkyCube.xlam, replace the old file in the same folder with the same name, unblock it as in step 2, and open Excel. Your workbooks keep their definitions.</p>
+
+      <h3 class="sub">Removing it</h3>
+      <p>Go to <b>File &gt; Options &gt; Add-ins</b>, <b>Manage: Excel Add-ins</b>, <b>Go</b>, untick Murky Cube and click OK. Your workbooks keep their values, and their definitions stay saved inside them in case you install it again.</p>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="h-refs">
+    <h2 id="h-refs">Methods</h2>
+    <div>
+      <p>The add-in follows published methods rather than copying any product. These are the main ones.</p>
+      <ul class="refs">
+        <li>Random numbers: L'Ecuyer, P. (1999). Good parameters and implementations for combined multiple recursive random number generators. <i>Operations Research</i>, 47(1), 159-164.</li>
+        <li>Latin hypercube: McKay, M. D., Beckman, R. J., and Conover, W. J. (1979). A comparison of three methods for selecting values of input variables in the analysis of output from a computer code. <i>Technometrics</i>, 21(2), 239-245.</li>
+        <li>Rank correlation: Iman, R. L., and Conover, W. J. (1982). A distribution-free approach to inducing rank correlation among input variables. <i>Communications in Statistics - Simulation and Computation</i>, 11(3), 311-334.</li>
+        <li>Correlation repair: Higham, N. J. (2002). Computing the nearest correlation matrix: a problem from finance. <i>IMA Journal of Numerical Analysis</i>, 22(3), 329-343.</li>
+        <li>Percentiles: Hyndman, R. J., and Fan, Y. (1996). Sample quantiles in statistical packages. <i>The American Statistician</i>, 50(4), 361-365.</li>
+        <li>Running statistics: Welford, B. P. (1962). Note on a method for calculating corrected sums of squares and products. <i>Technometrics</i>, 4(3), 419-420.</li>
+        <li>Fit tests: Stephens, M. A. (1974). EDF statistics for goodness of fit and some comparisons. <i>Journal of the American Statistical Association</i>, 69(347), 730-737.</li>
+        <li>Optimizer: Storn, R., and Price, K. (1997). Differential evolution: a simple and efficient heuristic for global optimization over continuous spaces. <i>Journal of Global Optimization</i>, 11(4), 341-359.</li>
+        <li>Bootstrap: Efron, B., and Tibshirani, R. J. (1993). <i>An Introduction to the Bootstrap</i>. Chapman and Hall.</li>
+      </ul>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <span>© 2026 Dawson Wilhelmi</span>
+    <span>Hosted on GitHub Pages</span>
+  </footer>
+</div>
+<script src="/theme.js" defer></script>
+</body>
+</html>
