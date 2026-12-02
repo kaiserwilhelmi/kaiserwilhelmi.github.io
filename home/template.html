@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dawson Wilhelmi · Projects</title>
-<meta name="description" content="Procurement and supply chain analytics projects by Dawson Wilhelmi: industry input-cost tracking, supplier scorecard, forecast method comparison, electricity demand forecast and M5 sales forecast.">
+<meta name="description" content="Procurement and supply chain analytics projects by Dawson Wilhelmi: industry input-cost tracking, supplier scorecard, forecast method comparison, electricity demand forecast, M5 sales forecast and a Monte Carlo add-in for Excel.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dawson Wilhelmi">
 <meta property="og:title" content="Dawson Wilhelmi · Projects">
-<meta property="og:description" content="Procurement and supply chain analytics projects by Dawson Wilhelmi: industry input-cost tracking, supplier scorecard, forecast method comparison, electricity demand forecast and M5 sales forecast.">
+<meta property="og:description" content="Procurement and supply chain analytics projects by Dawson Wilhelmi: industry input-cost tracking, supplier scorecard, forecast method comparison, electricity demand forecast, M5 sales forecast and a Monte Carlo add-in for Excel.">
 <meta property="og:url" content="https://dawsonwilhelmi.com/">
 <link rel="canonical" href="https://dawsonwilhelmi.com/">
 <meta property="og:image" content="https://dawsonwilhelmi.com/og.png">
@@ -452,6 +452,22 @@ dialog.pal::backdrop { background: rgba(8, 10, 12, .6); }
       });
     })();
     </script>
+
+    <article class="tool" id="t-mc">
+      <div class="name">
+        <h2><a href="/murky-cube/">Murky Cube</a></h2>
+        <p class="use">For putting a range and a probability on a cost, a bid or an order quantity, right in Excel.</p>
+        <p class="meta">Free Excel add-in for Windows · 22 distributions · 30 automated tests</p>
+        <p class="desc">My operations class uses a commercial Monte Carlo add-in for Excel, so I built a free one for my classmates. You mark the uncertain cells and the outputs, and it reruns the workbook thousands of times. It has decision tables, an optimizer, distribution fitting, sensitivity charts and time series forecasting. Each calculation is tested against a separate Python version.</p>
+        <a class="open" href="/murky-cube/">Open Murky Cube</a>
+        <dl class="facts"><dt>Data</dt><dd>Made-up landed cost sample, labeled on the page</dd></dl>
+      </div>
+      <div class="try">
+        <div class="bar"><span class="cap">The add-in's sample workbook, run in the browser</span></div>
+        <div data-murky-demo data-compact></div>
+      </div>
+    </article>
+    <script src="/murky-cube/demo.js" defer></script>
 
   </div>
 

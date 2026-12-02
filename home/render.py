@@ -9,7 +9,7 @@ PLACEHOLDER = "/*__DATA__*/null"
 
 ABOUT_DESC = "About Dawson Wilhelmi: controller and supply chain student focused on procurement analytics."
 HOME_DESC = ("Procurement and supply chain analytics projects by Dawson Wilhelmi: industry input-cost tracking, supplier "
-             "scorecard, forecast method comparison, electricity demand forecast and M5 sales forecast.")
+             "scorecard, forecast method comparison, electricity demand forecast, M5 sales forecast and a Monte Carlo add-in for Excel.")
 
 
 def render(blob):
