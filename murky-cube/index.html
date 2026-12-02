@@ -33,6 +33,7 @@ footer { margin-top: 56px; padding: 24px 0 48px; border-top: 1px solid var(--rul
 .hero { padding: 56px 0 36px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px 56px; align-items: start; }
 @media (max-width: 880px) { .hero { grid-template-columns: 1fr; padding-top: 40px; } }
 .hero h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; margin-bottom: 14px; }
+.hero .logo { display: block; width: clamp(150px, 22vw, 220px); height: auto; margin: 10px 0 4px; }
 .hero .lede { font-size: 19px; color: var(--paper, #eef2f8); margin: 0 0 14px; max-width: 34em; }
 .hero p { color: var(--pencil, #aab5c7); margin: 0 0 12px; max-width: 38em; }
 .get { background: rgba(14, 20, 34, .82); border: 1px solid var(--rule, #25324a); border-radius: 8px; padding: 20px; }
@@ -75,8 +76,7 @@ h3.sub { font-size: 17px; margin: 22px 0 6px; } h3.sub:first-child { margin-top:
     <div>
       <h1>Murky Cube</h1>
       <p class="lede">A free Monte Carlo simulation add-in for Excel on Windows.</p>
-      <p>Our operations course at CSU San Marcos teaches risk analysis with a commercial simulation add-in for Excel. I built Murky Cube as a free alternative, so my classmates and I can do the same work in our own copy of Excel.</p>
-      <p>You mark the uncertain inputs in a workbook, mark the outputs you care about, and Murky Cube recalculates the workbook thousands of times with sampled inputs. Then it shows the spread of outcomes, the chance of hitting a target, and which inputs matter most.</p>
+      <img class="logo" src="/murky-cube/logo.svg" alt="Murky Cube logo: a dark cube with blue ooze running down its sides" width="200" height="227">
     </div>
     <aside class="get" aria-label="Download">
       <a class="open" href="https://github.com/kaiserwilhelmi/murky-cube/releases/latest/download/MurkyCube.xlam">Download MurkyCube.xlam</a>
