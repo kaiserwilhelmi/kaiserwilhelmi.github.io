@@ -2,7 +2,8 @@
 
 Each page must:
   - link /theme.css (a ?v= stamp is fine) and load /theme.js,
-  - carry the shared header (class "dw-site") and the skip link (class "dw-skip"),
+  - carry the shared header (class "dw-site"), the shared footer (class "dw-foot") and the skip link (class "dw-skip"),
+  - size its outer wrapper with the page frame (var(--dw-frame) and var(--dw-gutter)), so every page lines up,
   - contain none of the colors and fonts the site used before the theme.
 
 Usage: python3 tools/check_theme.py   (exit code 1 lists every problem)
@@ -34,6 +35,10 @@ def problems(text):
         out.append('has no <header class="dw-site">')
     if 'class="dw-skip"' not in text:
         out.append("has no skip link (class dw-skip)")
+    if not re.search(r'<footer class="[^"]*\bdw-foot\b', text):
+        out.append('has no <footer class="dw-foot">')
+    if "var(--dw-frame" not in text or "var(--dw-gutter" not in text:
+        out.append("does not size its wrapper with the page frame (--dw-frame, --dw-gutter)")
     low = text.lower().replace(" ", "")
     for v in RETIRED:
         if v.lower().replace(" ", "") in low:
@@ -52,7 +57,7 @@ def main():
             print(f"{p.relative_to(ROOT)}: {msg}")
             bad += 1
     loot = (ROOT / LOOT).read_text(encoding="utf-8")
-    for msg in [m for m in problems(loot) if "dw-site" in m or "skip link" in m]:
+    for msg in [m for m in problems(loot) if "dw-site" in m or "skip link" in m]:  # its own look: no shared footer or frame
         print(f"{LOOT}: {msg}")
         bad += 1
     print(f"{len(pages)} pages checked, {bad} problem{'s' if bad != 1 else ''}")

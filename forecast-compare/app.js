@@ -105,7 +105,7 @@
     { k: "MAE", t: "MAE", tip: "Mean absolute error, in the series' own units." },
     { k: "RMSE", t: "RMSE", tip: "Root mean squared error. Punishes big misses more than MAE." },
     { k: "MSE", t: "MSE", tip: "Mean squared error (RMSE squared)." },
-    { k: "MAPE", t: "MAPE %", tip: "Mean absolute percentage error. Undefined if any actual is zero; favours under-forecasts." },
+    { k: "MAPE", t: "MAPE %", tip: "Mean absolute percentage error. Undefined if any actual is zero; favors under-forecasts." },
     { k: "sMAPE", t: "sMAPE %", tip: "Symmetric MAPE: error divided by the average of actual and forecast." },
     { k: "ME", t: "Bias (ME)", tip: "Mean error, actual minus forecast. Positive = the method under-forecasts on average." }
   ];
@@ -288,7 +288,7 @@
     if (el.hidden) return;
     var per10 = Math.round(10 * d.nonzero / d.n), u1 = one(s);
     el.innerHTML = "Demand here is <b>" + d.kind + "</b>: there is demand in only about " + per10 + " of every 10 " + esc(many(s)) +
-      (d.kind === "lumpy" ? ", and the amounts vary a lot" : "") + " (ADI " + fmt(d.adi, 2) + ", CV² " + fmt(d.cv2, 2) + "). So methods are ranked by typical miss (RMSE), because the average miss would favour forecasting zero, " +
+      (d.kind === "lumpy" ? ", and the amounts vary a lot" : "") + " (ADI " + fmt(d.adi, 2) + ", CV² " + fmt(d.cv2, 2) + "). So methods are ranked by typical miss (RMSE), because the average miss would favor forecasting zero, " +
       "and no forecast goes below zero. The forecast is an average rate per " + esc(u1) +
       ", which is what reorder points and budgets need; most single " + esc(many(s)) + " will be zero or well above it.";
   }
@@ -411,7 +411,7 @@
       var byH = KEY === "RMSE" ? "rmseByH" : "maeByH";
       var hs = [{ name: prim.name, color: C1, pts: prim.r[byH].map(function (v, i) { return [i, v]; }), dots: true },
         { name: cmp.name, color: C2, pts: cmp[byH].map(function (v, i) { return [i, v]; }), dots: true, dash: true }];
-      $("hzh").textContent = (KEY === "RMSE" ? "Typical miss (RMSE)" : "Average miss (MAE)") + " at each step ahead. A method that wins at 1 step can lose at 6; match the horizon to your purchasing lead time.";
+      $("hzh").textContent = (KEY === "RMSE" ? "Typical miss (RMSE)" : "Average miss (MAE)") + " at each step ahead. The ranking can change with the horizon, so set the horizon to your purchasing lead time.";
       $("lg2").innerHTML = legend([{ name: prim.name, color: C1 }, { name: cmp.name, color: C2, dash: true }]);
       lineChart($("ch2"), { labels: hl, series: hs, xfmt: function (k) { return k + " ahead"; }, ref: ref, aria: KEY + " by forecast horizon", height: 220, zero: true });
     } else $("hz").hidden = true;
@@ -744,7 +744,7 @@
     if (it.avg) h += '<div class="upinfo">Published daily or weekly; shown as monthly averages.</div>';
     var fl = s.filledLabels || [];
     if (fl.length) h += '<div class="upwarn">⚠ ' + esc(fl.slice(0, 6).join(", ") + (fl.length > 6 ? ", …" : "")) + (fl.length > 1 ? " were" : " was") +
-      " missing at the source and " + (fl.length > 1 ? "are" : "is") + " filled by a straight line between neighbouring values, as on Market Watch. Filled values help fit the methods but are not scored.</div>";
+      " missing at the source and " + (fl.length > 1 ? "are" : "is") + " filled by a straight line between neighboring values, as on Market Watch. Filled values help fit the methods but are not scored.</div>";
     if (s.mNote) h += '<div class="upinfo">' + esc(s.mNote) + "</div>";
     return h;
   }

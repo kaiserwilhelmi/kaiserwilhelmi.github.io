@@ -33,12 +33,12 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--font); }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px 48px; }
-.dw-site { margin-bottom: 20px; }
+.wrap { max-width: var(--dw-frame, 1240px); margin: 0 auto; padding: 0 var(--dw-gutter, 16px); }
+.dw-site { margin-bottom: var(--dw-top, 40px); }
 a { color: var(--accent); }
-h1 { font-family: var(--head); font-weight: 600; letter-spacing: -0.015em; font-size: clamp(28px, 3.4vw, 34px); line-height: 1.2; margin: 0 0 6px; }
-.lede { color: var(--text-2); margin: 0 0 18px; max-width: 760px; }
-.lede.uni { margin-top: -8px; border-left: 3px solid var(--border); padding-left: 12px; }
+h1 { font-family: var(--head); font-weight: 600; letter-spacing: -0.015em; font-size: var(--dw-h1, 44px); line-height: 1.12; margin: 0 0 14px; }
+.lede { color: var(--text-2); margin: 0 0 18px; max-width: 760px; font-size: var(--dw-lede, 18px); }
+.lede.uni { font-size: 16px; margin-top: -8px; border-left: 3px solid var(--border); padding-left: 12px; }
 h2 { font-family: var(--head); font-weight: 600; letter-spacing: -0.015em; font-size: 21px; margin: 0 0 10px; }
 h3 { font-size: 15px; margin: 0 0 6px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
@@ -106,9 +106,7 @@ tr.poolrow td.l b { color: var(--accent, inherit); }
 .doc ul { padding-left: 20px; margin: 6px 0; }
 .doc code { font-size: 13px; }
 .refs li { margin-bottom: 6px; }
-footer { font-size: 12px; color: var(--text-3); margin-top: 24px; }
 @media (max-width: 760px) {
-  h1 { font-size: 23px; }
   .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .kv { font-size: 18px; }
   .grid2 { grid-template-columns: 1fr; }
@@ -130,7 +128,7 @@ main:focus { outline: none; }
 </header>
 <main id="main" tabindex="-1">
   <h1>Forecast Method Comparison</h1>
-  <p class="lede">This page compares forecasting methods on one series at a time. Pick one of nine published test series, one of the /*__COUNT__*/ price, wage, freight and currency series from the <a href="/market-watch/">Industry Market Watch</a>, or upload your own. It tests up to fourteen methods on the series' own past, recommends the approach that held up best, and gives a range to plan around.</p>
+  <p class="lede">I test up to fourteen forecasting methods on one series at a time, using only that series' own past. Choose one of nine published test series or one of the /*__COUNT__*/ <a href="/market-watch/">Market Watch</a> series, or upload a file. The result is the average of the three methods that did best, with a range around it.</p>
   <p class="lede uni"><b>Univariate forecasting.</b> Every forecast here is built from the series' own history and nothing else. No prices, promotions, weather, lead indicators or order books go in. That works when past patterns keep repeating, and it can't see a change coming from something the history has never shown. <a href="#univariate">When it fits and when it doesn't</a>.</p>
 
   <div class="card">
@@ -169,7 +167,7 @@ main:focus { outline: none; }
   </div>
 
   <div class="card">
-    <details class="big" id="why"><summary><h2>Why this method</h2></summary>
+    <details class="big" id="why"><summary><h2>Method choice</h2></summary>
       <div id="rec"></div>
       <h3>How often the range held</h3>
       <div id="rcheck"></div>
@@ -192,7 +190,7 @@ main:focus { outline: none; }
     <h2>Misses grow further ahead</h2>
     <div class="legend" id="lg2"></div>
     <div class="chart" id="ch2"></div>
-    <div class="hint" id="hzh">MAE at each step ahead. A method that wins at 1 step can lose at 6; match the horizon to your purchasing lead time.</div>
+    <div class="hint" id="hzh">MAE at each step ahead. The ranking can change with the horizon, so set the horizon to your purchasing lead time.</div>
   </div>
 
   <details class="card doc big fold" id="univariate">
@@ -205,26 +203,26 @@ main:focus { outline: none; }
 
   <div class="grid2">
     <details class="card doc big fold">
-      <summary><h2>How the test works</h2></summary>
+      <summary><h2>Test design</h2></summary>
       <p><b>Rolling origin.</b> At each origin in the backtest window, every method is fitted only on data before that point and forecasts the next <i>h</i> periods, which are then compared with what actually happened (Tashman, 2000; Hyndman &amp; Athanasopoulos, 2021, §5.10). Only origins whose whole <i>h</i>-step path can be checked are scored, so every step ahead counts the same number of times. The window must therefore be at least twice the horizon.</p>
-      <p><b>Fitting.</b> Every smoothing method fits its weights and its starting values together by minimising one-step squared error with a Nelder–Mead search. For simple, Holt and damped smoothing the weights may run from 0.0001 to 0.9999 and damping from 0.80 to 0.98, the bounds of the R forecast package (Hyndman &amp; Khandakar, 2008), and the fits match the statsmodels library's. A Holt-Winters fit with restarts matched statsmodels more closely but forecast 1 to 2% worse on the 80 Market Watch series, so the simpler search was kept. The airline model (seasonal ARIMA) is fitted by conditional least squares. Ridge regression works on percentage changes when a series is always positive, and the boosted trees choose how many trees to use on a holdout. Every number was re-computed by an independent Python implementation and matches; accuracy is in line with the statsmodels library's maximum-likelihood fits.</p>
-      <p><b>Testing the choice.</b> The top score in any ranking is partly luck, so the method that tops it usually does worse afterwards (Cawley &amp; Talbot, 2010). On the 80 Market Watch monthly series at 6 months ahead, picking the #1 method from earlier data and scoring it on what came next gave 24% more error than the #1's own score in the table. So the page also tests its own advice: at each past origin it ranks the methods on the errors known then, takes the top one and the top three, and scores what they forecast next.</p>
-      <p><b>Recommendation.</b> The page recommends the equal-weight average of the three best-ranked methods that forecast differently, because pooling a few top methods is more reliable than betting on one (Kourentzes, Barrow &amp; Petropoulos, 2019) and equal weights are hard to beat (Smith &amp; Wallis, 2009). Tested that way on the 80 Market Watch series with a 24-month window, the pool beat the re-picked single best method at 6 months ahead (50 of 80 series, Wilcoxon p = 0.001) and at 12 months ahead (p = 0.015), and matched it at 1 month. Two methods can give the same forecasts: simple exponential smoothing with its weight at the top of its range is the naive method (Hyndman, Koehler, Ord &amp; Snyder, 2008), and drift with almost no slope is naive too. When a method's forecasts over the ranking window differ from a pool member's by less than 1% of that member's total error, it is marked "same forecasts as" that method and the next one in the ranking takes its place, so no forecast is counted twice; screening out near-copies before combining follows Lichtendahl &amp; Winkler (2020). In a test set before it was built, on the 80 Market Watch series this changed the pool at about one past origin in five and cut its average miss slightly (0.03%, 0.2% and 0.4% at 1, 6 and 12 months), with ranges holding as often as before; on the nine test series it made no real difference. The page switches to the single best method only if that beat the pool by a margin unlikely to be luck, and to naive if the chosen approach did not beat naive. Neither rule changed average accuracy in a test a year back, but naive is the simpler plan when no model earns its place.</p>
+      <p><b>Fitting.</b> Every smoothing method fits its weights and its starting values together by minimizing one-step squared error with a Nelder–Mead search. For simple, Holt and damped smoothing the weights may run from 0.0001 to 0.9999 and damping from 0.80 to 0.98, the bounds of the R forecast package (Hyndman &amp; Khandakar, 2008), and the fits match the statsmodels library's. A Holt-Winters fit with restarts matched statsmodels more closely but forecast 1 to 2% worse on the 80 Market Watch series, so the simpler search was kept. The airline model (seasonal ARIMA) is fitted by conditional least squares. Ridge regression works on percentage changes when a series is always positive, and the boosted trees choose how many trees to use on a holdout. Every number was re-computed by an independent Python implementation and matches; accuracy is in line with the statsmodels library's maximum-likelihood fits.</p>
+      <p><b>Testing the choice.</b> The top score in any ranking is partly luck, so the method that tops it usually does worse afterwards (Cawley &amp; Talbot, 2010). On the 80 Market Watch monthly series at 6 months ahead, picking the #1 method from earlier data and scoring it on what came next gave 24% more error than the #1's own score in the table. So I also test the recommendation itself: at each past origin I rank the methods on the errors known then, take the top one and the top three, and score what they forecast next.</p>
+      <p><b>Recommendation.</b> I recommend the equal-weight average of the three best-ranked methods that forecast differently, because pooling a few top methods is more reliable than betting on one (Kourentzes, Barrow &amp; Petropoulos, 2019) and equal weights are hard to beat (Smith &amp; Wallis, 2009). Tested that way on the 80 Market Watch series with a 24-month window, the pool beat the re-picked single best method at 6 months ahead (50 of 80 series, Wilcoxon p = 0.001) and at 12 months ahead (p = 0.015), and matched it at 1 month. Two methods can give the same forecasts: simple exponential smoothing with its weight at the top of its range is the naive method (Hyndman, Koehler, Ord &amp; Snyder, 2008), and drift with almost no slope is naive too. When a method's forecasts over the ranking window differ from a pool member's by less than 1% of that member's total error, it is marked "same forecasts as" that method and the next one in the ranking takes its place, so no forecast is counted twice; screening out near-copies before combining follows Lichtendahl &amp; Winkler (2020). In a test set before it was built, on the 80 Market Watch series this changed the pool at about one past origin in five and cut its average miss slightly (0.03%, 0.2% and 0.4% at 1, 6 and 12 months), with ranges holding as often as before; on the nine test series it made no real difference. I switch to the single best method only if that beat the pool by a margin unlikely to be luck, and to naive if the chosen approach did not beat naive. Neither rule changed average accuracy in a test a year back, but naive is the simpler plan when no model earns its place.</p>
       <p><b>Forecast ranges.</b> A range comes from the recommended approach's own misses at each step ahead: the last 48 it made in the backtest, with the pool re-picked at each past origin exactly as it is today. These are empirical prediction intervals (Williams &amp; Goodman, 1971; Lee &amp; Scholtes, 2014). The bounds are the split-conformal order statistics of those misses (Lei, G'Sell, Rinaldo, Tibshirani &amp; Wasserman, 2018), which sit a little outside the plain percentiles so that a range built from a few dozen misses is not too narrow. Nine ways of building the ranges were tested on the 80 Market Watch series over the last five years, each range scored only on what happened after it was built. Ranges from the last 24 misses held only 62 to 73% of the time at a nominal 80%, and ranges from every past miss 67 to 68%: ranges that are too narrow are a long-known problem (Chatfield, 1993), and old misses understate recent volatility (Barber, Candès, Ramdas &amp; Tibshirani, 2023). The last 48 with conformal bounds came closest, holding 77 to 81% of the time at 80% and 87 to 95% at 95%. No rule is right on every series, so the page also shows how often the ranges held on yours.</p>
       <p><b>Significance.</b> The Diebold-Mariano test (1995) uses an equal-weighted cosine variance with fixed-b critical values, which keeps its false-alarm rate near 5% with the short backtests used here (Lazarus, Lewis, Stock &amp; Watson, 2018; Coroneo &amp; Iacone, 2020). The version used before, with the Harvey, Leybourne &amp; Newbold (1997) correction, called a method significantly better up to 15% of the time when nothing differed. A table runs many tests at once, so its p-values are Holm-adjusted (Holm, 1979). "Tied" means a method was not shown to be worse than the #1.</p>
-      <p><b>No method is favoured.</b> Every method, including the two fixed combinations, is a candidate. The backtest on your series decides the ranking and which three go into the pool.</p>
+      <p><b>Candidates.</b> Every method is a candidate, including the two fixed combinations. The backtest on your series sets the ranking and picks the three that go into the pool.</p>
       <p><b>Ranking.</b> MASE ranks the methods. Within one series it orders them exactly as MAE does; its scaling lets errors be compared across series (Hyndman &amp; Koehler, 2006). RMSE breaks ties. Demand with many zero periods is the exception (next paragraph).</p>
-      <p><b>Demand with many zero periods.</b> Spare parts and MRO items often go months without an order. The page measures this with the average gap between demands (ADI) and how much the order sizes vary (CV²), and calls demand intermittent when the gap is over 1.32 periods, the cut-off of Syntetos, Boylan &amp; Croston (2005). On such a series the average miss (MAE) rewards forecasting zero (Teunter &amp; Duncan, 2009; Kolassa, 2016), while reorder points and budgets need the average rate. So these series are ranked by RMSE, which targets the average, and no forecast goes below zero. Tested on 500 real Walmart item series from the M5 data (Makridakis, Spiliotis &amp; Assimakopoulos, 2022), this cut the pool's error by 5% one day ahead and 2% seven days ahead on daily sales, and by 1 to 2% on weekly sales. I also tested the methods built for this kind of demand: Croston (1972), its bias-corrected version SBA (Syntetos &amp; Boylan, 2005) and TSB (Teunter, Syntetos &amp; Babai, 2011), fitted the way Kourentzes (2014) recommends. They did not help on the daily series and made the weekly 4-week forecast 1.8% worse, so under the rule set before the test they are not among the candidates.</p>
+      <p><b>Demand with many zero periods.</b> Spare parts and MRO items often go months without an order. I measure this with the average gap between demands (ADI) and how much the order sizes vary (CV²), and calls demand intermittent when the gap is over 1.32 periods, the cut-off of Syntetos, Boylan &amp; Croston (2005). On such a series the average miss (MAE) rewards forecasting zero (Teunter &amp; Duncan, 2009; Kolassa, 2016), while reorder points and budgets need the average rate. So these series are ranked by RMSE, which targets the average, and no forecast goes below zero. Tested on 500 real Walmart item series from the M5 data (Makridakis, Spiliotis &amp; Assimakopoulos, 2022), this cut the pool's error by 5% one day ahead and 2% seven days ahead on daily sales, and by 1 to 2% on weekly sales. I also tested the methods built for this kind of demand: Croston (1972), its bias-corrected version SBA (Syntetos &amp; Boylan, 2005) and TSB (Teunter, Syntetos &amp; Babai, 2011), fitted the way Kourentzes (2014) recommends. They did not help on the daily series and made the weekly 4-week forecast 1.8% worse, so under the rule set before the test they are not among the candidates.</p>
     </details>
     <details class="card doc big fold">
-      <summary><h2>What the metrics mean</h2></summary>
+      <summary><h2>Error measures</h2></summary>
       <ul>
-        <li><b>MAE</b>: average miss in the series' units. Easy to explain to a supplier or a CFO.</li>
+        <li><b>MAE</b>: average miss in the series' units.</li>
         <li><b>MSE / RMSE</b>: square the misses first, so one big miss counts heavily. Use when large errors are costly (stockouts, budget overruns). Ranks demand with many zero periods, where it points at the average rate.</li>
-        <li><b>MAPE</b>: average miss as a % of actual. Intuitive, but undefined at zero, explodes near zero and penalises over-forecasts more than under-forecasts.</li>
+        <li><b>MAPE</b>: average miss as a % of actual. Intuitive, but undefined at zero, explodes near zero and penalizes over-forecasts more than under-forecasts.</li>
         <li><b>sMAPE</b>: divides by the average of actual and forecast; bounded at 200%, but still unstable near zero.</li>
         <li><b>MASE</b>: MAE divided by the in-sample MAE of a seasonal-naive forecast, which is the typical change over one seasonal cycle. For a trending price that yardstick is large, so a MASE below 1 is easy to reach and is not proof of skill.</li>
-        <li><b>vs naive, vs seasonal naive</b>: MAE divided by the benchmark's MAE on exactly the same forecasts. −15% means misses 15% smaller than the benchmark's (Davydenko &amp; Fildes, 2013). This is the fair comparison.</li>
+        <li><b>vs naive, vs seasonal naive</b>: MAE divided by the benchmark's MAE on exactly the same forecasts. −15% means misses 15% smaller than the benchmark's (Davydenko &amp; Fildes, 2013).</li>
         <li><b>Bias (ME)</b>: average of actual minus forecast. Persistently positive = under-forecasting.</li>
       </ul>
     </details>
@@ -288,20 +286,20 @@ main:focus { outline: none; }
     <ul>
       <li><b>Published test series</b> (nine) are built into the page. Each is a well-known series from forecasting textbooks and studies, picked to cover a different pattern, and each is credited to its original publisher:
         <ul>
-          <li>US retail sales, not seasonally adjusted (Jan 2010 to Sep 2026): U.S. Census Bureau, Advance Monthly Retail Trade Survey, series RSXFSN, retrieved from FRED on 25 Nov 2026. The October 2026 advance estimate is left out because it will be revised.</li>
+          <li>US retail sales, not seasonally adjusted (Jan 2010 to Sep 2026): U.S. Census Bureau, Advance Monthly Retail Trade Survey, series RSXFSN, retrieved from FRED on Nov 25, 2026. The October 2026 advance estimate is left out because it will be revised.</li>
           <li>International airline passengers (1949 to 1960): Box, G. E. P., &amp; Jenkins, G. M. (1976). <i>Time Series Analysis: Forecasting and Control</i>, series G. Copy from R's datasets package (AirPassengers).</li>
           <li>Antidiabetic drug sales, Australia (Jul 1991 to Jun 2008): Australian Pharmaceutical Benefits Scheme, Medicare Australia. Copy from the fpp2 package (a10), Hyndman &amp; Athanasopoulos (2018).</li>
           <li>Beer production, Australia (1956 Q1 to 2010 Q2): Australian Bureau of Statistics, CC BY 4.0. Copy from fpp2 (ausbeer).</li>
           <li>US gasoline product supplied (weekly, Feb 1991 to Jan 2017): U.S. Energy Information Administration. Copy from fpp2 (gasoline).</li>
           <li>Electricity demand, Victoria (daily, 2014): Australian Energy Market Operator, half-hourly demand as distributed in fpp2 (elecdemand), averaged to days by me. AEMO allows use of its material with attribution.</li>
           <li>One Walmart item, daily unit sales (HOBBIES_1_006, store CA_1, Apr 2012 to May 2016, from its first sale): M5 competition data (Makridakis, Spiliotis &amp; Assimakopoulos, 2022), CC BY 4.0 (<a href="https://doi.org/10.5281/zenodo.12636070">Zenodo record</a>). The item was picked by a fixed rule: the first hobbies item with an average gap between sales of 2 to 3 days and more than 1,400 days of history.</li>
-          <li>Canadian dollars per US dollar (Jan 2010 to Oct 2026): Board of Governors of the Federal Reserve System, G.5 release, series EXCAUS, retrieved from FRED on 25 Nov 2026.</li>
+          <li>Canadian dollars per US dollar (Jan 2010 to Oct 2026): Board of Governors of the Federal Reserve System, G.5 release, series EXCAUS, retrieved from FRED on Nov 25, 2026.</li>
           <li>Nile river flow at Aswan (1871 to 1970): Cobb, G. W. (1978). The problem of the Nile. <i>Biometrika, 65</i>(2), 243–251; used in Durbin, J., &amp; Koopman, S. J. (2012). <i>Time Series Analysis by State Space Methods</i> (2nd ed.). Copy from R's datasets package (Nile).</li>
         </ul>
         I checked every value against a second copy of its source (R's own source files, the fpp2 package files, FRED and the raw M5 file). All match.</li>
       <li><b>Market Watch series</b> (/*__COUNT__*/) are loaded when you pick one, from the <a href="/market-watch/">Industry Market Watch</a>, which refreshes them every day from their original publishers: the U.S. Bureau of Labor Statistics (producer and consumer prices, hourly earnings), the U.S. Energy Information Administration, the World Bank (commodity prices), the Federal Reserve Board (exchange rates) and the U.S. Bureau of Transportation Statistics (freight). History starts in January 2004, or when the series starts. Series published daily or weekly are monthly averages.</li>
       <li><b>Recent spot prices</b> cover about the last year, daily or weekly as published: U.S. Energy Information Administration Open Data, and USDA Agricultural Marketing Service market news.</li>
-      <li>A month or day the publisher skipped (for example October 2025 for some BLS consumer price series) is filled by a straight line between its neighbours, as on Market Watch, and the page says so when it happens. Filled values help fit the methods but are never scored as test targets.</li>
+      <li>A month or day the publisher skipped (for example October 2025 for some BLS consumer price series) is filled by a straight line between its neighbors, as on Market Watch, and the page says so when it happens. Filled values help fit the methods but are never scored as test targets.</li>
       <li><b>Sample demand (units)</b> is synthetic: trend + seasonality + random noise, generated with a fixed seed for demonstration. It is not real company data.</li>
       <li><b>Sample spare-part demand</b> is synthetic too: an order in about 4 of every 10 months, sizes of 1 to about 15, with orders thinning out in the last two years. It is not real company data.</li>
       <li>The tests of the intermittent-demand handling used 500 Walmart item series from the M5 competition (Makridakis, Spiliotis &amp; Assimakopoulos, 2022). Only the one item above is part of this page.</li>
@@ -309,7 +307,7 @@ main:focus { outline: none; }
   </details>
 
 </main>
-  <footer>Built by Dawson Wilhelmi · part of the procurement analytics portfolio at <a href="/">dawsonwilhelmi.com</a></footer>
+  <footer class="dw-foot"><span>© 2026 Dawson Wilhelmi</span><span>Hosted on GitHub Pages</span></footer>
 </div>
 <script>window.SERIES = /*__DATA__*/null; window.MW_CATALOG = /*__CATALOG__*/null;</script>
 <script id="fc-engine">/*__ENGINE__*/</script>

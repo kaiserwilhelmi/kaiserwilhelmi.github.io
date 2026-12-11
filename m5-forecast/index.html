@@ -23,20 +23,19 @@
    Read them only through the theme names, with a fallback after the comma. */
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--ink, #080c15); color: var(--paper, #eef2f8); font: 16px/1.6 var(--f-body, "IBM Plex Sans", -apple-system, "Segoe UI", Arial, sans-serif); overflow-x: clip; }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 max(16px, 4vw); }
+.wrap { max-width: var(--dw-frame, 1240px); margin: 0 auto; padding: 0 var(--dw-gutter, 16px); }
 h1, h2, h3 { font-family: var(--f-head, "Space Grotesk", "IBM Plex Sans", -apple-system, "Segoe UI", Arial, sans-serif); font-weight: 600; letter-spacing: -0.015em; margin: 0; }
 .dw-site { margin-bottom: 0; }
-footer { margin-top: 56px; padding: 24px 0 48px; border-top: 1px solid var(--rule, #25324a); color: var(--faint, #7d89a1); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .num { font-family: var(--f-mono, "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace); font-variant-numeric: tabular-nums; }
 
-.intro { padding: 56px 0 8px; max-width: 46em; }
-.intro h1 { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.12; margin-bottom: 14px; }
-.intro p { color: var(--pencil, #aab5c7); font-size: 18px; margin: 0 0 12px; }
+.intro { padding: var(--dw-top, 40px) 0 8px; max-width: 46em; }
+.intro h1 { font-size: var(--dw-h1, 44px); line-height: 1.12; margin-bottom: 14px; }
+.intro p { color: var(--pencil, #aab5c7); font-size: var(--dw-lede, 18px); margin: 0 0 12px; }
 .intro a { color: var(--steel, #7cc7f2); }
 
 .figures { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 0; }
-.fig { background: var(--ink-2, #0e1422); border: 1px solid var(--rule, #25324a); border-radius: 10px; padding: 14px 18px; min-width: 150px; flex: 1 1 150px; }
-.fig .v { font-family: var(--f-mono, "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace); font-size: 26px; color: var(--paper, #eef2f8); }
+.fig { background: var(--ink-2, #0e1422); border: 1px solid var(--rule, #25324a); border-radius: 10px; padding: 14px 18px; min-width: 200px; flex: 1 1 200px; }
+.fig .v { font-family: var(--f-mono, "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace); font-size: 24px; color: var(--paper, #eef2f8); white-space: nowrap; }
 .fig .k { color: var(--faint, #7d89a1); font-size: 13.5px; margin-top: 2px; }
 
 section { margin-top: 48px; }
@@ -75,25 +74,25 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
 <div class="wrap">
   <header class="dw-site">
     <a class="dw-me" href="/">Dawson Wilhelmi</a>
-    <nav aria-label="Site"><a href="/">Projects</a><a href="/about/">About</a></nav>
+    <nav aria-label="Site"><a href="/" class="on">Projects</a><a href="/about/">About</a></nav>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="intro">
-      <h1>Forecasting 30,490 Walmart products at once</h1>
+      <h1>Forecasting daily sales for 3,049 Walmart products in 10 stores</h1>
       <p>The M5 competition asked for 28 days of daily unit sales for every item in 10 Walmart stores. 5,582 teams made its final leaderboard in 2020. I worked through the same problem in 2026 under two rules: only the competition data, and only methods published before the competition ended. Then I submitted my forecasts to Kaggle to get the official score.</p>
       <p>Kaggle scored the model 0.55981 on the hidden test period. On the frozen final leaderboard that lands between 26th and 27th of 5,582 teams. Late entries get no official rank, so I say it would have placed 27th.</p>
-      <p>In plain terms, on the 28 days before the hidden period (25 April to 22 May 2016), the forecast of total daily sales was off by about 4.5% on an average day. On the hidden period itself, the score would have put it in the top 1% of teams. On the score below, lower is better.</p>
+      <p>On the 28 days before the hidden period (April 25 to May 22, 2016), the forecast of total daily sales was off by about 4.5% on an average day. On the hidden period itself, the score would have put it in the top 1% of teams. On the score below, lower is better.</p>
       <div class="figures">
         <div class="fig"><div class="v">0.55981</div><div class="k">Official Kaggle score (WRMSSE, lower is better)</div></div>
         <div class="fig"><div class="v">27th of 5,582</div><div class="k">Where the score lands on the final leaderboard</div></div>
-        <div class="fig"><div class="v">4.5%</div><div class="k">Average miss on total daily sales, 25 April to 22 May 2016</div></div>
+        <div class="fig"><div class="v">4.5%</div><div class="k">Average miss on total daily sales, April 25 to May 22, 2016</div></div>
       </div>
     </section>
 
     <section aria-labelledby="h-chart">
       <h2 id="h-chart">The forecast against what really sold</h2>
-      <p>This is the public test period, the 28 days just before the hidden one. The model saw sales through 24 April 2016 and had to forecast the next 28 days, and Kaggle's public score for it, 0.58972, matches my own. The Kaggle competition files I used have no sales for the hidden period, so it can't be drawn. The score also counts 30,489 more series like this, down to single items, plus every total in between.</p>
+      <p>This is the public test period, the 28 days just before the hidden one. The model saw sales through April 24, 2016 and had to forecast the next 28 days, and Kaggle's public score for it, 0.58972, matches my own. The Kaggle competition files I used have no sales for the hidden period, so it can't be drawn. The score also counts 30,489 more series like this, down to single items, plus every total in between.</p>
       <div class="chartbox">
         <h3>Total daily unit sales, all 10 stores</h3>
         <p class="cap">Eight weeks of history, then the 28 forecast days. Sales step up at month starts, when SNAP food benefits arrive.</p>
@@ -108,7 +107,7 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
 
     <section aria-labelledby="h-board">
       <h2 id="h-board">Where it lands</h2>
-      <p>Kaggle keeps scoring late entries on the same hidden period it used for the 2020 final standings, so these numbers are directly comparable. The rows come from the final private leaderboard, downloaded 26 November 2026.</p>
+      <p>Kaggle keeps scoring late entries on the same hidden period it used for the 2020 final standings, so these numbers are directly comparable. The rows come from the final private leaderboard, downloaded November 26, 2026.</p>
       <table>
         <thead><tr><th>Final standing</th><th>Team</th><th class="r">Score</th></tr></thead>
         <tbody>
@@ -121,24 +120,24 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
           <tr><td>Benchmark</td><td>Official exponential smoothing benchmark</td><td class="r num">0.671</td></tr>
         </tbody>
       </table>
-      <p class="cap" style="color:var(--faint, #7d89a1); font-size:13.5px; max-width:640px">Every score in this table is on the hidden final test period, 23 May to 19 June 2016. The benchmark score is computed from the improvement percentages reported in the results paper, which did not print it directly.</p>
+      <p class="cap" style="color:var(--faint, #7d89a1); font-size:13.5px; max-width:640px">Every score in this table is on the hidden final test period, May 23 to June 19, 2016. The benchmark score is computed from the improvement percentages reported in the results paper, which did not print it directly.</p>
     </section>
 
     <section aria-labelledby="h-how">
       <h2 id="h-how">How I built it</h2>
       <ol class="steps">
-        <li><b>Set the test before touching models.</b> Four 28-day practice windows from the past, and a rule fixed in advance: a change stays only if it helps on average and wins at least 3 of the 4 windows. The real test period was scored once, at the end.</li>
-        <li><b>Beat the simple methods first.</b> On the four practice windows, the best simple method (TSB, a Croston-style method for items that sell only now and then, times each item's own weekday pattern) scored 0.692. Seasonal naive, a competition benchmark, scored 0.903 on the same windows. Every model after that had to beat 0.692.</li>
-        <li><b>Gradient-boosted trees, one model per store and forecast week.</b> LightGBM with a Poisson loss, fed recent sales, calendar and events, SNAP days, prices and out-of-stock streaks. Forecasting each week ahead with its own model beat both one big model and day-by-day chaining.</li>
-        <li><b>Make the levels agree.</b> Item forecasts added up disagree with forecasts of store and department totals, so a second model forecasts the totals and the two are reconciled. That one step improved the score more than any feature.</li>
-        <li><b>Verify everything twice.</b> The scorer, the features and the final numbers each have an independent second implementation. My own holdout score matched Kaggle's public score to four decimal places: 0.5897 against 0.58972.</li>
+        <li>I set up the test before I built any model. I used four 28-day practice windows from the past and decided in advance that a change would stay only if it helped on average and won at least 3 of the 4. I scored the real test period once, at the end.</li>
+        <li>I scored the simple methods first. The best one scored 0.692 on the four practice windows. It is TSB, a Croston-style method for items that sell only now and then, multiplied by each item's weekday pattern. Seasonal naive, a competition benchmark, scored 0.903. Every model after that had to beat 0.692.</li>
+        <li>The main model is LightGBM gradient-boosted trees with a Poisson loss, one model per store and forecast week. It uses recent sales, the calendar and events, SNAP days, prices and out-of-stock streaks. A separate model for each week ahead beat both one big model and day-by-day chaining.</li>
+        <li>Item forecasts added up did not match the forecasts of store and department totals. I added a second model for the totals and reconciled the two. That step improved the score more than any feature.</li>
+        <li>I wrote the scorer, the features and the final numbers twice, independently. My own holdout score matched Kaggle's public score to four decimal places, 0.5897 against 0.58972.</li>
       </ol>
       <p>The full write-up, with the validation design, every experiment and the references, is in the <a href="/m5-forecast/report.pdf">project report (PDF)</a>.</p>
     </section>
 
     <section aria-labelledby="h-data">
       <h2 id="h-data">Data</h2>
-      <p>Walmart daily sales for 3,049 products in 10 stores across California, Texas and Wisconsin, 2011 to 2016, with prices, calendar events and SNAP days. Published for the M5 competition by the University of Nicosia's MOFC and hosted on <a href="https://www.kaggle.com/competitions/m5-forecasting-accuracy">Kaggle</a>. Leaderboard scores from the competition's final private leaderboard; results analysed in Makridakis, Spiliotis &amp; Assimakopoulos (2022), International Journal of Forecasting.</p>
+      <p>Walmart daily sales for 3,049 products in 10 stores across California, Texas and Wisconsin, 2011 to 2016, with prices, calendar events and SNAP days. Published for the M5 competition by the University of Nicosia's MOFC and hosted on <a href="https://www.kaggle.com/competitions/m5-forecasting-accuracy">Kaggle</a>. Leaderboard scores from the competition's final private leaderboard; results analyzed in Makridakis, Spiliotis &amp; Assimakopoulos (2022), International Journal of Forecasting.</p>
     </section>
 
     <section aria-labelledby="h-refs">
@@ -154,7 +153,7 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
     </section>
   </main>
 
-  <footer>
+  <footer class="dw-foot">
     <span>© 2026 Dawson Wilhelmi</span>
     <span>Hosted on GitHub Pages</span>
   </footer>
