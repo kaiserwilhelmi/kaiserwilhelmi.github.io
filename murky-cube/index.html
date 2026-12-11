@@ -23,18 +23,17 @@
    Read them only through the theme names, with a fallback after the comma. */
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--ink, #080c15); color: var(--paper, #eef2f8); font: 16px/1.6 var(--f-body, "IBM Plex Sans", -apple-system, "Segoe UI", Arial, sans-serif); overflow-x: clip; }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 max(16px, 4vw); }
+.wrap { max-width: var(--dw-frame, 1240px); margin: 0 auto; padding: 0 var(--dw-gutter, 16px); }
 h1, h2, h3 { font-family: var(--f-head, "Space Grotesk", "IBM Plex Sans", -apple-system, "Segoe UI", Arial, sans-serif); font-weight: 600; letter-spacing: -0.015em; margin: 0; }
 .dw-site { margin-bottom: 0; }
 a { color: var(--steel, #7cc7f2); }
-footer { margin-top: 56px; padding: 24px 0 48px; border-top: 1px solid var(--rule, #25324a); color: var(--faint, #7d89a1); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .num { font-family: var(--f-num, "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace); font-variant-numeric: tabular-nums; }
 
-.hero { padding: 56px 0 36px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px 56px; align-items: start; }
-@media (max-width: 880px) { .hero { grid-template-columns: 1fr; padding-top: 40px; } }
-.hero h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; margin-bottom: 14px; }
+.hero { padding: var(--dw-top, 40px) 0 36px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px 56px; align-items: start; }
+@media (max-width: 880px) { .hero { grid-template-columns: 1fr; } }
+.hero h1 { font-size: var(--dw-h1, 44px); line-height: 1.12; margin-bottom: 14px; }
 .hero .logo { display: block; width: clamp(150px, 22vw, 220px); height: auto; margin: 10px 0 4px; }
-.hero .lede { font-size: 19px; color: var(--paper, #eef2f8); margin: 0 0 14px; max-width: 34em; }
+.hero .lede { font-size: var(--dw-lede, 18px); color: var(--paper, #eef2f8); margin: 0 0 14px; max-width: 34em; }
 .hero p { color: var(--pencil, #aab5c7); margin: 0 0 12px; max-width: 38em; }
 .get { background: rgba(14, 20, 34, .82); border: 1px solid var(--rule, #25324a); border-radius: 8px; padding: 20px; }
 .get .open { display: flex; justify-content: center; align-items: center; min-height: 48px; padding: 0 18px; background: rgba(124, 199, 242, .14); border: 1px solid var(--steel, #7cc7f2); color: var(--paper, #eef2f8); border-radius: 4px; text-decoration: none; font-weight: 600; transition: background .15s; }
@@ -68,7 +67,7 @@ h3.sub { font-size: 17px; margin: 22px 0 6px; } h3.sub:first-child { margin-top:
 <div class="wrap">
   <header class="dw-site">
     <a class="dw-me" href="/">Dawson Wilhelmi</a>
-    <nav aria-label="Site"><a href="/">Projects</a><a href="/about/">About</a></nav>
+    <nav aria-label="Site"><a href="/" class="on">Projects</a><a href="/about/">About</a></nav>
   </header>
 
   <main id="main" tabindex="-1">
@@ -138,7 +137,7 @@ h3.sub { font-size: 17px; margin: 22px 0 6px; } h3.sub:first-child { margin-top:
   <section class="row" aria-labelledby="h-limits">
     <h2 id="h-limits">Limits</h2>
     <ul class="plain">
-      <li><b>Same answers within sampling error, not trial for trial.</b> Murky Cube uses its own random number generator (MRG32k3a), so a model run here and in a commercial add-in gives statistics that agree within the usual Monte Carlo noise, not identical trial values. More trials narrow the gap.</li>
+      <li>Murky Cube uses its own random number generator (MRG32k3a). A model run here and in a commercial add-in gives statistics that agree within the usual Monte Carlo noise. The individual trial values differ. More trials narrow the gap.</li>
       <li>Murky Cube works with any workbook. If one was already set up in a commercial add-in, its cells have to be marked again in Murky Cube, because it can't read that add-in's saved settings.</li>
       <li>Windows only. The chart pictures use a Windows feature that Excel for Mac does not have.</li>
       <li>Not built yet: fitting a distribution to a forecast's results, locking parameters in a batch fit, multiplicative seasonality in the time series tool, and a separate data analysis tool.</li>
@@ -172,7 +171,7 @@ h3.sub { font-size: 17px; margin: 22px 0 6px; } h3.sub:first-child { margin-top:
   <section class="row" aria-labelledby="h-refs">
     <h2 id="h-refs">Methods</h2>
     <div>
-      <p>The add-in follows published methods rather than copying any product. These are the main ones.</p>
+      <p>I built it from published methods. The main ones are below.</p>
       <ul class="refs">
         <li>Random numbers: L'Ecuyer, P. (1999). Good parameters and implementations for combined multiple recursive random number generators. <i>Operations Research</i>, 47(1), 159-164.</li>
         <li>Latin hypercube: McKay, M. D., Beckman, R. J., and Conover, W. J. (1979). A comparison of three methods for selecting values of input variables in the analysis of output from a computer code. <i>Technometrics</i>, 21(2), 239-245.</li>
@@ -188,7 +187,7 @@ h3.sub { font-size: 17px; margin: 22px 0 6px; } h3.sub:first-child { margin-top:
   </section>
   </main>
 
-  <footer>
+  <footer class="dw-foot">
     <span>© 2026 Dawson Wilhelmi</span>
     <span>Hosted on GitHub Pages</span>
   </footer>

@@ -13,13 +13,12 @@
    the stars come from /theme.css and /theme.js. Read them only through the theme names, with a fallback after the comma. */
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--ink, #080c15); color: var(--paper, #eef2f8); font: 16px/1.6 var(--f-body, "IBM Plex Sans", -apple-system, "Segoe UI", Arial, sans-serif); overflow-x: clip; }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 max(16px, 4vw); }
+.wrap { max-width: var(--dw-frame, 1240px); margin: 0 auto; padding: 0 var(--dw-gutter, 16px); }
 h1, h2 { font-family: var(--f-head, "Space Grotesk", "IBM Plex Sans", -apple-system, "Segoe UI", Arial, sans-serif); font-weight: 600; letter-spacing: -0.015em; margin: 0; }
 .dw-site { margin-bottom: 0; }
-footer { margin-top: 40px; padding: 24px 0 48px; border-top: 1px solid var(--rule, #25324a); color: var(--faint, #7d89a1); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-.missing { padding: 64px 0 48px; max-width: 40em; }
-.missing h1 { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.12; margin-bottom: 14px; }
-.missing p { color: var(--pencil, #aab5c7); font-size: 18px; margin: 0; }
+.missing { padding: var(--dw-top, 40px) 0 48px; max-width: 40em; }
+.missing h1 { font-size: var(--dw-h1, 44px); line-height: 1.12; margin-bottom: 14px; }
+.missing p { color: var(--pencil, #aab5c7); font-size: var(--dw-lede, 18px); margin: 0; }
 </style>
 </head>
 <body>
@@ -35,7 +34,7 @@ footer { margin-top: 40px; padding: 24px 0 48px; border-top: 1px solid var(--rul
     <p>There is no page at this address. The tools are listed on the <a href="/">Projects</a> page.</p>
   </main>
 
-  <footer>
+  <footer class="dw-foot">
     <span>© 2026 Dawson Wilhelmi</span>
     <span>Hosted on GitHub Pages</span>
   </footer>

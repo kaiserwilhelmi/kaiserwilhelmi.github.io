@@ -502,7 +502,7 @@
   }
 
   var METHODS = [
-    { id: "naive", name: "Naive", seasonal: false, fn: naive, ref: "FPP3 §5.2", note: "Next value = last value. The benchmark every method must beat." },
+    { id: "naive", name: "Naive", seasonal: false, fn: naive, ref: "FPP3 §5.2", note: "Next value = last value. I use it as the benchmark." },
     { id: "snaive", name: "Seasonal naive", seasonal: true, fn: snaive, ref: "FPP3 §5.2", note: "Next value = same month last year." },
     { id: "drift", name: "Drift", seasonal: false, fn: drift, ref: "FPP3 §5.2", note: "Extends the straight line from first to last observation." },
     { id: "ma3", name: "3-month moving average", seasonal: false, fn: movavg, ref: "FPP3 §3.3", note: "Flat forecast at the average of the last 3 values." },

@@ -363,7 +363,7 @@
         rows = fill.rows; ms = rows.map(function (x) { return x.ms; });
         var fl = rows.filter(function (x) { return x.filled; }).map(function (x) { return fmt(x.ms, u, noYear); });
         warns.push(fl.length + " missing " + (fl.length > 1 ? unit(u).many : unit(u).one) + " (" + fl.slice(0, 5).join(", ") + (fl.length > 5 ? ", …" : "") +
-          ") " + (fl.length > 1 ? "were" : "was") + " filled by a straight line between neighbouring values. Filled values help fit the methods but are not scored.");
+          ") " + (fl.length > 1 ? "were" : "was") + " filled by a straight line between neighboring values. Filled values help fit the methods but are not scored.");
       } else if (fill && fill.tooMany) {
         warns.push(fill.missing + " of " + fill.total + " " + unit(u).many + " are missing, too many to fill reliably. Methods treat the series as evenly spaced, so seasonal patterns will be out of step. Fill or total the gaps and upload again for reliable results.");
       } else if (!fill) {

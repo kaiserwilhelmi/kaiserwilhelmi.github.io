@@ -22,7 +22,12 @@
   --alert: #f08079; --watch: #e9b23c; --opp: #5cc46a; --stable: #6f7b92;
   --f-head: "Space Grotesk", "IBM Plex Sans", -apple-system, "Segoe UI", Arial, sans-serif;
   --f-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  --f-num: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; }
+  --f-num: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* page frame: every page's outer wrapper is  max-width: var(--dw-frame); padding: 0 var(--dw-gutter); margin: 0 auto;
+     with box-sizing: border-box, so the header, the content and the footer line up from one page to the next */
+  --dw-frame: 1240px; --dw-gutter: clamp(16px, 4vw, 40px);
+  /* page title, the paragraph under it, and the space between the header and the title */
+  --dw-h1: clamp(30px, 4.4vw, 44px); --dw-lede: 18px; --dw-top: 40px; }
 
 /* defaults a page can override (zero specificity) */
 :where(h1, h2) { font-family: var(--f-head); font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
@@ -43,6 +48,10 @@ main:focus { outline: none; }
 .dw-site nav a:hover { color: var(--paper); }
 .dw-site nav a.on, .dw-site nav a[aria-current="page"] { color: var(--paper); box-shadow: inset 0 -2px 0 var(--steel); }
 .dw-site a:focus-visible { outline: 2px solid var(--steel); outline-offset: 3px; border-radius: 2px; }
+
+/* site footer: the same on every page.  <footer class="dw-foot"><span>© 2026 Dawson Wilhelmi</span><span>Hosted on GitHub Pages</span></footer> */
+.dw-foot { margin-top: 56px; padding: 24px 0 48px; border-top: 1px solid var(--rule); color: var(--faint); font: 14px/1.6 var(--f-body);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 
 /* star backdrop: theme.js adds this canvas as the first thing in <body> when the page has no <canvas id="sky"> of its own.
    It sits behind the content and fades out down the page. For it to show, <html> must have no background of its own
