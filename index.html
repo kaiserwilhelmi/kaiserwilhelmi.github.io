@@ -124,6 +124,7 @@ dl.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 1
 dl.facts dt { color: var(--faint); } dl.facts dd { margin: 0; color: var(--pencil); }
 
 .try { background: rgba(14, 20, 34, .82); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; display: grid; gap: 14px; }
+.try img.shot { display: block; width: 100%; height: auto; border-radius: 4px; }
 .bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; }
 .bar label { font-size: 13px; color: var(--faint); display: inline-flex; align-items: center; gap: 8px; }
 select { background: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; min-height: 40px; max-width: 100%; }
@@ -454,20 +455,19 @@ dialog.pal::backdrop { background: rgba(8, 10, 12, .6); }
     })();
     </script>
 
-    <article class="tool" id="t-mc">
+    <article class="tool" id="t-seer">
       <div class="name">
-        <h2><a href="/murky-cube/">Murky Cube</a></h2>
-        <p class="meta">Free Excel add-in for Windows · 22 distributions · 30 automated tests</p>
-        <p class="desc">My operations class uses a commercial Monte Carlo add-in for Excel, so I built a free one for my classmates. You mark the uncertain cells and the outputs, and it reruns the workbook thousands of times. It has decision tables, an optimizer, distribution fitting, sensitivity charts and time series forecasting. Each calculation is tested against a separate Python version.</p>
-        <a class="open" href="/murky-cube/">Open Murky Cube</a>
-        <dl class="facts"><dt>Data</dt><dd>Made-up landed cost sample, labeled on the page</dd></dl>
+        <h2><a href="/seer/">Seer</a></h2>
+        <p class="meta">Free Excel add-in for Windows · 22 distributions · 3,500+ automated checks</p>
+        <p class="desc">My operations class uses a commercial Monte Carlo add-in for Excel, so I built a free one that works the same way. You mark the uncertain cells and the outputs, and it reruns the workbook thousands of times. It has decision tables, an optimizer, distribution fitting, sensitivity charts and time series forecasting, and it opens workbooks already set up in that add-in. It replaces Murky Cube.</p>
+        <a class="open" href="/seer/">Open Seer</a>
+        <dl class="facts"><dt>Data</dt><dd>Example workbooks with made-up numbers, included with the add-in</dd></dl>
       </div>
       <div class="try">
-        <div class="bar"><span class="cap">The add-in's sample workbook, run in the browser</span></div>
-        <div data-murky-demo data-compact></div>
+        <div class="bar"><span class="cap">A forecast window after 1,000 trials of an example workbook</span></div>
+        <img class="shot" src="/seer/forecast.png" alt="Seer's forecast window: a frequency chart of 1,000 trials of a gross profit forecast" width="708" height="484" loading="lazy">
       </div>
     </article>
-    <script src="/murky-cube/demo.js" defer></script>
 
   </div>
 

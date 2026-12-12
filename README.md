@@ -4,7 +4,8 @@ Source for my portfolio site of purchasing and supply chain tools, served by Git
 
 - `index.html` (Projects) and `about/index.html` (About): one page with two views, both built from `home/template.html` by `home/build.py` (see the note at the top of that file). Edit the About text in the template, not in `about/index.html`. `space.js`: the Earth graphic both pages share, built from `home/space.src.js` by the same script. `404.html`: the page shown for a wrong address.
 - `forecast-compare/`: Forecast Method Comparison (its README covers the build and tests).
-- `murky-cube/`: the page for Murky Cube, a Monte Carlo add-in for Excel. `demo.js` runs the add-in's sample workbook in the browser (on this page and the Projects card); `version.json` is the file the add-in reads at start-up to see whether a newer version is out, so update its version and notes with each release. The add-in itself is downloaded from the Releases of the `murky_cube` repository.
+- `seer/`: the page for Seer, a Monte Carlo add-in for Excel that replaces Murky Cube. `forecast.png` is the picture on this page and on the Projects card. The installer, `SeerSetup.exe`, is downloaded from the Releases of the `seer` repository; the page links to the latest release, so a new release needs only the version on the page changed.
+- `murky-cube/`: Murky Cube was replaced by Seer. `index.html` is a short notice that sends visitors to `/seer/`; `version.json` is the file older Murky Cube copies read at start-up, and it now points them to Seer.
 - `loot-ledger/`: Loot Ledger, a side project for the game Tibia.
 - `theme.css`, `theme.js`: the site theme every page loads (see Theme below).
 - `fonts/`: the site's fonts, served from here instead of Google Fonts.
