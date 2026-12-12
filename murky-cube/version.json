@@ -1,5 +1,5 @@
 {
-  "version": "0.9.0",
-  "url": "https://dawsonwilhelmi.com/murky-cube/",
-  "notes": "Precision column in the forecast window, dialogs open over Excel, empty frames fixed, update check."
+  "version": "1.0.0",
+  "url": "https://dawsonwilhelmi.com/seer/",
+  "notes": "Murky Cube is replaced by Seer, a new free add-in. Click the link to get it; then you can remove Murky Cube in File > Options > Add-ins."
 }
