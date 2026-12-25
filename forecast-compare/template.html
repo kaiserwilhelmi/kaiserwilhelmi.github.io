@@ -12,7 +12,7 @@
 <meta property="og:description" content="Backtest up to fourteen forecasting methods on a procurement series, compare their errors, and get a forecast with a tested range.">
 <meta property="og:url" content="https://dawsonwilhelmi.com/forecast-compare/">
 <link rel="canonical" href="https://dawsonwilhelmi.com/forecast-compare/">
-<meta property="og:image" content="https://dawsonwilhelmi.com/og.png">
+<meta property="og:image" content="https://dawsonwilhelmi.com/og/forecast-compare.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -42,6 +42,9 @@ h1 { font-family: var(--head); font-weight: 600; letter-spacing: -0.015em; font-
 h2 { font-family: var(--head); font-weight: 600; letter-spacing: -0.015em; font-size: 21px; margin: 0 0 10px; }
 h3 { font-size: 15px; margin: 0 0 6px; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+/* While the first forecast is being worked out, everything under the progress line is laid out but not shown. It then
+   appears all at once, already in place, so nothing jumps as the numbers arrive. app.js lifts this (see reveal). */
+main.pre #busy ~ *, main.pre > .card ~ *, main.pre ~ footer { visibility: hidden; }
 .controls { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
 .ctl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); min-width: 0; }
 .ctl.grow { flex: 1 1 260px; }
@@ -111,13 +114,18 @@ tr.poolrow td.l b { color: var(--accent, inherit); }
   .kv { font-size: 18px; }
   .grid2 { grid-template-columns: 1fr; }
   td.l .ref { display: none; }
-  td.l { min-width: 120px; }
-  th, td { padding: 7px 8px; }
+  td.l { min-width: 96px; }
+  /* headings wrap, cells sit closer and a range may break after "to", so the tables fit a phone before they have to scroll */
+  th, td { padding: 7px 5px; }
+  th { white-space: normal; }
+  #ranges td { white-space: normal; }
+  #ranges th, #ranges td { padding-left: 4px; padding-right: 4px; font-size: 12.5px; }
   .ctl { flex: 1 1 140px; }
   .ctl.grow { flex-basis: 100%; }
 }
 main:focus { outline: none; }
 </style>
+<noscript><style>main.pre #busy ~ *, main.pre > .card ~ *, main.pre ~ footer { visibility: visible; }</style></noscript>
 </head>
 <body>
 <a class="dw-skip" href="#main">Skip to content</a>
@@ -126,7 +134,7 @@ main:focus { outline: none; }
   <a class="dw-me" href="/">Dawson Wilhelmi</a>
   <nav aria-label="Site"><a href="/" class="on">Projects</a><a href="/about/">About</a></nav>
 </header>
-<main id="main" tabindex="-1">
+<main id="main" tabindex="-1" class="pre">
   <h1>Forecast Method Comparison</h1>
   <p class="lede">I test up to fourteen forecasting methods on one series at a time, using only that series' own past. Choose one of nine published test series or one of the /*__COUNT__*/ <a href="/market-watch/">Market Watch</a> series, or upload a file. The result is the average of the three methods that did best, with a range around it.</p>
   <p class="lede uni"><b>Univariate forecasting.</b> Every forecast here is built from the series' own history and nothing else. No prices, promotions, weather, lead indicators or order books go in. That works when past patterns keep repeating, and it can't see a change coming from something the history has never shown. <a href="#univariate">When it fits and when it doesn't</a>.</p>
@@ -152,7 +160,6 @@ main:focus { outline: none; }
     <div class="kpis" id="kpis"></div>
     <div id="jump" class="upnote" hidden></div>
     <div id="pattern" class="upnote" hidden></div>
-    <div id="rbusy" class="hint" hidden></div>
     <details id="monthly"><summary>Month by month</summary><div id="ranges"></div></details>
   </div>
 
@@ -182,7 +189,7 @@ main:focus { outline: none; }
       <h2 style="margin:0">All methods, ranked</h2>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="more" type="button" aria-pressed="false">More measures</button><button class="btn" id="dl" type="button">Download CSV</button></div>
     </div>
-    <div class="tblwrap" id="tbl"></div>
+    <div class="tblwrap dw-scroll" id="tbl"></div>
     <div class="hint" id="tblh"></div>
   </div>
 
@@ -307,7 +314,7 @@ main:focus { outline: none; }
   </details>
 
 </main>
-  <footer class="dw-foot"><span>© 2026 Dawson Wilhelmi</span><span>Hosted on GitHub Pages</span></footer>
+  <footer class="dw-foot"><span>© Dawson Wilhelmi</span><nav aria-label="Contact"><a href="/dawson-wilhelmi-resume.pdf">Résumé</a><a href="mailto:work@dawsonwilhelmi.com">Email</a><a href="https://www.linkedin.com/in/dawsonwilhelmi/" rel="me">LinkedIn</a></nav></footer>
 </div>
 <script>window.SERIES = /*__DATA__*/null; window.MW_CATALOG = /*__CATALOG__*/null;</script>
 <script id="fc-engine">/*__ENGINE__*/</script>

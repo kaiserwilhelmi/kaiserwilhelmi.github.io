@@ -20,8 +20,9 @@
   --steel: #7cc7f2; --steel-soft: rgba(124, 199, 242, .16); --on-steel: #10151a;
   /* status: always shown with a word or a letter icon as well, never by color alone */
   --alert: #f08079; --watch: #e9b23c; --opp: #5cc46a; --stable: #6f7b92;
-  --f-head: "Space Grotesk", "IBM Plex Sans", -apple-system, "Segoe UI", Arial, sans-serif;
-  --f-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  /* the "... Fallback" names are stand-ins sized to match while the web font loads (see /fonts/fonts.css) */
+  --f-head: "Space Grotesk", "Space Grotesk Fallback", "IBM Plex Sans", -apple-system, "Segoe UI", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", "IBM Plex Sans Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   --f-num: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   /* page frame: every page's outer wrapper is  max-width: var(--dw-frame); padding: 0 var(--dw-gutter); margin: 0 auto;
      with box-sizing: border-box, so the header, the content and the footer line up from one page to the next */
@@ -49,9 +50,24 @@ main:focus { outline: none; }
 .dw-site nav a.on, .dw-site nav a[aria-current="page"] { color: var(--paper); box-shadow: inset 0 -2px 0 var(--steel); }
 .dw-site a:focus-visible { outline: 2px solid var(--steel); outline-offset: 3px; border-radius: 2px; }
 
-/* site footer: the same on every page.  <footer class="dw-foot"><span>© 2026 Dawson Wilhelmi</span><span>Hosted on GitHub Pages</span></footer> */
+/* site footer: the same on every page, with the three ways to reach me. No year, so it never goes out of date.
+   <footer class="dw-foot"><span>© Dawson Wilhelmi</span><nav aria-label="Contact"><a href="/dawson-wilhelmi-resume.pdf">Résumé</a>
+   <a href="mailto:work@dawsonwilhelmi.com">Email</a><a href="https://www.linkedin.com/in/dawsonwilhelmi/" rel="me">LinkedIn</a></nav></footer> */
 .dw-foot { margin-top: 56px; padding: 24px 0 48px; border-top: 1px solid var(--rule); color: var(--faint); font: 14px/1.6 var(--f-body);
-  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 24px; }
+.dw-foot nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.dw-foot a { color: var(--pencil); text-decoration: none; padding: 8px 0; }
+.dw-foot a:hover { color: var(--paper); text-decoration: underline; text-underline-offset: 3px; }
+.dw-foot a:focus-visible { outline: 2px solid var(--steel); outline-offset: 3px; border-radius: 2px; }
+
+/* a wide table or chart that scrolls sideways: give its wrapper class="dw-scroll". theme.js marks the side that still has
+   more to see (data-more="right", "left" or "both") and that side fades out, so a table that runs past the edge of a
+   phone screen does not look finished. theme.js also lets the keyboard reach a wrapper that scrolls. */
+.dw-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.dw-scroll[data-more="right"] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+.dw-scroll[data-more="left"] { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 48px), transparent); }
+.dw-scroll[data-more="both"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
+@media print { .dw-scroll { overflow: visible; -webkit-mask-image: none !important; mask-image: none !important; } }
 
 /* star backdrop: theme.js adds this canvas as the first thing in <body> when the page has no <canvas id="sky"> of its own.
    It sits behind the content and fades out down the page. For it to show, <html> must have no background of its own
