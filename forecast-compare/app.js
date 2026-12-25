@@ -10,6 +10,18 @@
   function digits(v) { var a = Math.abs(v); return a >= 1000 ? 0 : a >= 100 ? 1 : a >= 10 ? 2 : a >= 1 ? 3 : 4; }
   function fmt(v, d) { if (v === null || v === undefined || !isFinite(v)) return "n/a"; return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function fmtV(v, ref) { return fmt(v, digits(ref === undefined ? v : ref)); }
+  // A value with its unit, as a sentence reads it. Money counted in millions is written the way people say it,
+  // "$670.1 billion" and not "670,090 million dollars"; the tables and the chart keep the published unit.
+  function isMoney(s) { return s.short === "million dollars"; }
+  function valU(v, ref, s) {
+    if (ref === undefined) ref = v;
+    if (isMoney(s) && isFinite(v)) return (v < 0 ? "-$" : "$") + (Math.abs(ref) >= 1000 ? fmtV(Math.abs(v) / 1000, ref / 1000) + " billion" : fmtV(Math.abs(v), ref) + " million");
+    return fmtV(v, ref) + (s.short ? " " + s.short : "");
+  }
+  // a range for a tile: "$647.0 to $687.5 billion" for money, the two plain numbers otherwise
+  function rangeU(lo, hi, ref, s) {
+    return isMoney(s) ? valU(lo, ref, s).replace(/ (billion|million)$/, "") + " to " + valU(hi, ref, s) : fmtV(lo, ref) + " to " + fmtV(hi, ref);
+  }
 
   // ---- dates --------------------------------------------------------------
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -173,6 +185,11 @@
   })();
 
   var cache = {};
+  // First load only: template.html keeps everything under the progress line out of sight (main.pre) until the first
+  // forecast is drawn, so the results appear already in place and nothing moves under the reader. An error, a click,
+  // a key press or 12 seconds also lift it, so the page can never stay blank.
+  var pre = true;
+  function reveal() { if (!pre) return; pre = false; $("main").classList.remove("pre"); }
   function keyOf(s) { return s.key + "|" + (s.uid || s.name) + "|" + state.m; }
   function run() {
     var s = current(), key = keyOf(s), err = $("err"), P = cache[key];
@@ -224,9 +241,10 @@
     job.done = function (r) { fitted(s, P, key, job, r); };
     fitter.run(job); showBusy(job);
   }
+  // Progress of the range fits, shown in the range tile's small print. A line of its own would push the page down and back.
   function rangeBusy(job) {
-    var el = $("rbusy"); if (!el) return;
-    el.textContent = "Building the range from older tests… " + Math.round(100 * (job.frac || 0)) + "%"; el.hidden = false;
+    var el = document.querySelector("#kpis .rb"); if (!el) return;
+    el.textContent = "building from older tests, " + Math.round(100 * (job.frac || 0)) + "%";
   }
   function moreNeeded(P, need) { return Math.max(P.y.length - need, E.minTrain(P.m)) < P.lo; }
 
@@ -238,7 +256,7 @@
   // 2009; Kolassa, 2016) and stock and budgets need the average rate, which squared error targets.
   var KEY = "MAE";
   function missName() { return KEY === "RMSE" ? "typical miss (RMSE)" : "average miss"; }
-  function missedBy(v, ref, unit) { return KEY === "RMSE" ? "had a typical miss (RMSE) of " + fmtV(v, ref) + unit : "missed by " + fmtV(v, ref) + unit + " on average"; }
+  function missedBy(v, ref, s) { return KEY === "RMSE" ? "had a typical miss (RMSE) of " + esc(valU(v, ref, s)) : "missed by " + esc(valU(v, ref, s)) + " on average"; }
   function decide(res, nv) {
     if (!res.pool) return { kind: res.hindsight.metrics[KEY] < nv.metrics[KEY] ? "pool" : "naive", honest: false, row: res.hindsight };
     var t = E.dmTest(res.pick.loss, res.pool.loss), kind = isFinite(t.p) && t.p < 0.05 && t.mean < 0 ? "pick" : "pool";
@@ -294,11 +312,12 @@
   }
   function headline(s, dec, prim, poolNames, rows, ref, ready) {
     var H = state.h, r = rows[H - 1], u = s.short ? " " + esc(s.short) : "", when = esc(label(futureDates(s.dates, H, s)[H - 1]));
-    var out = "Plan on <b>" + fmtV(prim.future[H - 1], ref) + u + "</b> for " + when + (H > 1 ? ", " + H + " " + esc(many(s)) + " ahead" : "") + ".";
-    var rg = last && last.rg, c = rg && rg.nCheck >= FEW ? rg.cover[0.8] : NaN, bnd = "<b>" + fmtV(r ? r.lo[MAIN] : 0, ref) + " to " + fmtV(r ? r.hi[MAIN] : 0, ref) + "</b>" + u;
+    var out = "Plan on <b>" + esc(valU(prim.future[H - 1], ref, s)) + "</b> for " + when + (H > 1 ? ", " + H + " " + esc(many(s)) + " ahead" : "") + ".";
+    var rg = last && last.rg, c = rg && rg.nCheck >= FEW ? rg.cover[0.8] : NaN, bnd = isMoney(s) ? "<b>" + esc(valU(r ? r.lo[MAIN] : 0, ref, s)) + " to " + esc(valU(r ? r.hi[MAIN] : 0, ref, s)) + "</b>"
+      : "<b>" + fmtV(r ? r.lo[MAIN] : 0, ref) + " to " + fmtV(r ? r.hi[MAIN] : 0, ref) + "</b>" + u;
     if (r && c < 0.7) out += " The 80% range is " + bnd + ", but in past tests ranges like it held only " + Math.round(10 * c) + " times in 10, so allow for more.";
     else if (r) out += " 8 times in 10 it should land between " + bnd.replace(" to ", " and ") + ".";
-    else if (!ready) out += " The range is still being built.";
+    else if (!ready) out += " The range around it is still being worked out from older tests.";
     var from = dec.kind === "pool" ? "the average of " + nameList(poolNames) + ", the three methods that held up best"
       : dec.kind === "pick" ? "<b>" + esc(prim.name) + "</b>, which beat the average of the top three on this series"
       : "the latest value. None of the methods beat it when tested on this series";
@@ -345,7 +364,7 @@
     var ev = dec.kind === "naive" ? dec.row : prim.r;
     $("headline").innerHTML = headline(s, dec, prim, poolNames, rows, ref, calReady);
     $("kpis").innerHTML =
-      kpi("Forecast, " + label(futureDates(s.dates, H, s)[H - 1]), fmtV(prim.future[H - 1], ref) + (s.short ? " " + s.short : ""), H + " " + (H > 1 ? many(s) : one(s)) + " ahead") +
+      kpi("Forecast, " + label(futureDates(s.dates, H, s)[H - 1]), valU(prim.future[H - 1], ref, s), H + " " + (H > 1 ? many(s) : one(s)) + " ahead") +
       rangeKpi(s, rg, rows, ref, calReady) +
       kpi(dec.kind === "naive" ? (dec.tried === "pick" ? "Best method vs naive" : "Top-3 pool vs naive") : "Error vs naive", relText(relPct(ev.metrics[KEY], nv.metrics[KEY])),
         dec.honest ? missName() + ", tested on the last " + state.test + " " + many(s) : missName() + ", on the scores it was picked on");
@@ -418,6 +437,7 @@
 
     table(ranked);
     $("ch1t").textContent = "Actuals, backtest and " + (H === 1 ? "next-" + one(s) : H + "-" + one(s)) + " forecast";
+    reveal();
     $("meta").innerHTML = esc(s.name) + (s.unit ? " · " + esc(s.unit) : "") + " · " + n + " " + many(s) + ", " + label(s.dates[0]) + " to " + label(s.dates[n - 1]) + " · Source: " + (s.sourceHtml || esc(s.source));
   }
 
@@ -442,17 +462,16 @@
   function pct(x) { return isFinite(x) ? Math.round(100 * x) + "%" : "n/a"; }
   function rangeKpi(s, rg, rows, ref, ready) {
     var H = state.h, r = rows[H - 1], when = label(futureDates(s.dates, H, s)[H - 1]);
-    if (!ready) return kpi("80% range, " + when, "…", "building from older tests");
+    if (!ready) return kpi("80% range, " + when, "…", "building from older tests").replace('class="ks"', 'class="ks rb"');
     if (!r) return kpi("80% range, " + when, "n/a", "not enough history");
-    return kpi("80% range, " + when, fmtV(r.lo[MAIN], ref) + " to " + fmtV(r.hi[MAIN], ref), !isFinite(rg.cover[0.8]) ? "not yet checked: too little history" : rg.nCheck < FEW ? "held " + Math.round(rg.cover[0.8] * rg.nCheck) + " of " + rg.nCheck + " times in past tests" : "held " + pct(rg.cover[0.8]) + " of the time in past tests");
+    return kpi("80% range, " + when, rangeU(r.lo[MAIN], r.hi[MAIN], ref, s), !isFinite(rg.cover[0.8]) ? "not yet checked: too little history" : rg.nCheck < FEW ? "held " + Math.round(rg.cover[0.8] * rg.nCheck) + " of " + rg.nCheck + " times in past tests" : "held " + pct(rg.cover[0.8]) + " of the time in past tests");
   }
   function rangeCard(s, P, dec, prim, rg, rows, ref) {
     var el = $("ranges"), ck = $("rcheck"), H = state.h, fd = futureDates(s.dates, H, s), job = fitter.busy();
     var hz = H + " " + (H > 1 ? many(s) : one(s)) + " ahead";
     $("monthly").querySelector("summary").textContent = H > 1 ? "Every " + one(s) + " to " + label(fd[H - 1]) : "Full range";
-    $("rbusy").hidden = true;
     if (P.calFailed) { el.innerHTML = ck.innerHTML = '<p class="hint" style="margin:0">The range could not be built: ' + esc(P.calFailed) + "</p>"; return; }
-    if (!rg) { el.innerHTML = ck.innerHTML = ""; if (job && job.key === keyOf(s) && !job.main) rangeBusy(job); else { $("rbusy").textContent = "Building the range from older tests…"; $("rbusy").hidden = false; } return; }
+    if (!rg) { el.innerHTML = ck.innerHTML = ""; if (job && job.key === keyOf(s) && !job.main) rangeBusy(job); return; }
     var r = rows[H - 1], nmax = rows.reduce(function (a, x) { return x ? Math.max(a, x.n) : a; }, 0);
     if (!r) {
       // how many step-h errors a window w would give: one per origin from (first fitted + w) to n - h
@@ -472,7 +491,7 @@
     } else html += " There is not enough history to check it.</p>";
     ck.innerHTML = html;
     var show = LEVELS.map(function (L, li) { return rows.every(function (x) { return !x || x.ok[li]; }); });
-    var t = '<div class="tblwrap"><table><thead><tr><th class="l">' + esc(one(s).charAt(0).toUpperCase() + one(s).slice(1)) + "</th><th>Forecast</th>" +
+    var t = '<div class="tblwrap dw-scroll"><table><thead><tr><th class="l">' + esc(one(s).charAt(0).toUpperCase() + one(s).slice(1)) + "</th><th>Forecast</th>" +
       LEVELS.map(function (L, li) { return show[li] ? "<th>" + pctL(L) + " range</th>" : ""; }).join("") + "</tr></thead><tbody>";
     rows.forEach(function (x, i) {
       t += '<tr><td class="l">' + esc(label(fd[i])) + "</td><td>" + fmtV(prim.future[i], ref) + "</td>" +
@@ -484,7 +503,7 @@
   }
 
   function recommend(s, res, ranked, byId, dec, prim, poolNames, ref) {
-    var best = ranked[0], nv = byId.naive, u1 = one(s), unit = s.short ? " " + esc(s.short) : "";
+    var best = ranked[0], nv = byId.naive, u1 = one(s);
     var hz = state.h + " " + (state.h > 1 ? many(s) : one(s)) + " ahead", out = "<ul>";
     var honestP = res.pool ? E.holm([E.dmTest(res.pool.loss, nv.loss).p, E.dmTest(res.pick.loss, nv.loss).p]) : null;
     if (dec.kind === "pool") out += "<li><b>Average of the top three</b> (" + nameList(poolNames) + "). Averaging a few strong methods is safer than betting on one, because the #1 spot is partly luck.</li>";
@@ -492,7 +511,7 @@
     var r = dec.row, g = relPct(r.metrics[KEY], nv.metrics[KEY]), who = dec.kind === "naive" ? (dec.tried === "pick" ? "the best single method" : "the top-three average") : dec.kind === "pick" ? "it" : "the average";
     if (!dec.honest) {
       out += "<li>The series is too short to test the choice properly (" + res.needN + " " + many(s) + " needed with a " + state.test + "-" + u1 + " window, " + s.values.length + " here), so these numbers are a little flattering. " +
-        "On the window used to choose, " + who + " " + missedBy(r.metrics[KEY], ref, unit) + " " + hz + ", " + fmt(Math.abs(g), 1) + "% " + (g <= 0 ? "less" : "more") + " than naive." +
+        "On the window used to choose, " + who + " " + missedBy(r.metrics[KEY], ref, s) + " " + hz + ", " + fmt(Math.abs(g), 1) + "% " + (g <= 0 ? "less" : "more") + " than naive." +
         (dec.kind === "naive" ? " That is no better than naive, so plan on the latest value." : "") + " A shorter backtest window may allow the full test.</li>";
     } else {
       var pAdj = honestP[dec.tried === "pick" ? 1 : 0];
@@ -500,7 +519,7 @@
         out += "<li><b>Plan on the latest value.</b> Picked again each " + u1 + " from only what was known then, " + who + " missed " + fmt(Math.abs(g), 1) + "% " + (g <= 0 ? "less" : "more") + " than naive " + hz +
           ", which is no real gain. On this series, effort is better spent on contract terms or hedging than on a model.</li>";
       } else {
-        out += "<li>Picked again each " + u1 + " from only what was known then, " + who + " " + missedBy(r.metrics[KEY], ref, unit) + " " + hz + ", " + fmt(Math.abs(g), 1) + "% less than naive. " +
+        out += "<li>Picked again each " + u1 + " from only what was known then, " + who + " " + missedBy(r.metrics[KEY], ref, s) + " " + hz + ", " + fmt(Math.abs(g), 1) + "% less than naive. " +
           (!isFinite(pAdj) ? "Whether that edge is real cannot be tested here." : pAdj < 0.05 ? "That edge is unlikely to be luck (" + pf(pAdj) + ")." : "The test is too short to tell if that edge is real (" + pf(pAdj) + "), so naive is a fair fallback.") + "</li>";
         if (g > -5) out += "<li>An edge under 5% is small. Treat the series as close to a random walk and put effort into hedging or contract terms.</li>";
       }
@@ -509,7 +528,7 @@
     }
     out += tiedText(ranked, res, s);
     var bias = r.metrics.ME, rel = Math.abs(bias) / r.metrics.MAE;
-    if (dec.kind !== "naive" && rel > 0.5) out += "<li>It tends to " + (bias > 0 ? "under" : "over") + "-forecast (by " + fmtV(Math.abs(bias), ref) + unit + " on average), so " + (bias > 0 ? "budgets and safety stock set from it will run short." : "budgets set from it will be padded.") + "</li>";
+    if (dec.kind !== "naive" && rel > 0.5) out += "<li>It tends to " + (bias > 0 ? "under" : "over") + "-forecast (by " + esc(valU(Math.abs(bias), ref, s)) + " on average), so " + (bias > 0 ? "budgets and safety stock set from it will run short." : "budgets set from it will be padded.") + "</li>";
     var winners = {};
     ["RMSE", "MAPE", "sMAPE"].forEach(function (k) {
       var w = ranked.filter(function (x) { return x.metrics[k] !== null; }).sort(function (a, b) { return a.metrics[k] - b.metrics[k]; })[0];
@@ -561,7 +580,7 @@
       h += "<tr" + (o.cls ? ' class="' + o.cls + '"' : "") + '><td class="l"><b>' + o.name + '</b><div class="ref">' + esc(o.note) + "</div></td><td>" + fmt(m[KEY], digits(ref)) + "</td><td>" + (isNv ? "–" : relText(relPct(m[KEY], nv.metrics[KEY]))) + "</td>" + (sn ? "<td>" + (o.r === sn ? "–" : relText(relPct(m[KEY], sn.metrics[KEY]))) + "</td>" : "") +
         "<td>" + (o.p === null ? "–" : !isFinite(o.p) ? "n/a" : o.p < 0.05 ? "<b>" + (o.p < 0.001 ? "&lt;0.001" : fmt(o.p, 3)) + "</b>" : fmt(o.p, 3)) + "</td></tr>";
     });
-    el.innerHTML = '<div class="tblwrap">' + h + "</tbody></table></div>";
+    el.innerHTML = '<div class="tblwrap dw-scroll">' + h + "</tbody></table></div>";
   }
 
   function pvCells(ranked) { // Holm-adjusted across the table
@@ -891,6 +910,9 @@
     });
     $("dl").addEventListener("click", downloadCSV);
     var t; window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(run, 150); });
+    new MutationObserver(function () { if (!$("err").hidden) reveal(); }).observe($("err"), { attributes: true, attributeFilter: ["hidden"] });
+    ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, reveal, { once: true }); });
+    setTimeout(reveal, 12000);
     run();
   }
   document.addEventListener("DOMContentLoaded", init);

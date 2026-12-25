@@ -159,3 +159,31 @@ function start() {
 }
 if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
 })();
+
+/* Wide tables and charts scroll sideways inside a wrapper with class="dw-scroll". Mark the side that still has more to see
+   (theme.css fades it out) and let the keyboard reach a wrapper that scrolls. Pages draw their tables after loading and
+   redraw them on a sort, so this looks again whenever the page changes. */
+(function () {
+"use strict";
+function scrollCues() {
+  const known = new WeakSet();
+  const mark = el => {
+    const max = el.scrollWidth - el.clientWidth, x = Math.abs(el.scrollLeft);
+    const more = max <= 1 ? "" : x <= 1 ? "right" : x >= max - 1 ? "left" : "both";
+    if ((el.dataset.more || "") !== more) { if (more) el.dataset.more = more; else delete el.dataset.more; }
+    if (more && !el.hasAttribute("tabindex")) el.tabIndex = 0;
+  };
+  const ro = "ResizeObserver" in window ? new ResizeObserver(list => list.forEach(e => mark(e.target))) : null;
+  const scan = () => document.querySelectorAll(".dw-scroll").forEach(el => {
+    if (!known.has(el)) { known.add(el); el.addEventListener("scroll", () => mark(el), { passive: true }); if (ro) ro.observe(el); }
+    mark(el);
+  });
+  let due = 0;
+  const later = () => { if (!due) due = requestAnimationFrame(() => { due = 0; scan(); }); };
+  scan();
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+  addEventListener("load", later);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+}
+if (document.readyState === "loading") addEventListener("DOMContentLoaded", scrollCues); else scrollCues();
+})();

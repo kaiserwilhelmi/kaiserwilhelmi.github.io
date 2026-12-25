@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>M5 Forecasting · Dawson Wilhelmi</title>
-<meta name="description" content="A sales forecasting model for the M5 competition dataset, scored 0.55981 on Kaggle's private period, 27th of 5,582 teams on the final leaderboard.">
+<meta name="description" content="A sales forecasting model for the M5 competition dataset, scored 0.55981 on Kaggle's private period. On the final leaderboard of 5,582 teams that score would have placed 27th.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dawson Wilhelmi">
 <meta property="og:title" content="M5 Forecasting">
-<meta property="og:description" content="A sales forecasting model for the M5 competition dataset, scored 0.55981 on Kaggle's private period, 27th of 5,582 teams on the final leaderboard.">
+<meta property="og:description" content="A sales forecasting model for the M5 competition dataset, scored 0.55981 on Kaggle's private period. On the final leaderboard of 5,582 teams that score would have placed 27th.">
 <meta property="og:url" content="https://dawsonwilhelmi.com/m5-forecast/">
 <link rel="canonical" href="https://dawsonwilhelmi.com/m5-forecast/">
-<meta property="og:image" content="https://dawsonwilhelmi.com/og.png">
+<meta property="og:image" content="https://dawsonwilhelmi.com/og/m5-forecast.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -48,7 +48,7 @@ section a { color: var(--steel, #7cc7f2); }
 .tip { position: absolute; z-index: 5; pointer-events: none; background: #050810; border: 1px solid var(--rule, #25324a); border-radius: 6px; padding: 8px 10px; font-size: 13px; line-height: 1.45; color: var(--pencil, #aab5c7); box-shadow: 0 6px 20px rgba(0,0,0,.35); white-space: nowrap; }
 .tip b { color: var(--paper, #eef2f8); font-weight: 600; display: block; }
 .tip .num { font-family: var(--f-mono, 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace); color: var(--paper, #eef2f8); }
-#chart svg { min-width: 680px; }
+#chart svg { display: block; width: 100%; height: auto; }
 .chartbox { background: var(--ink-2, #0e1422); border: 1px solid var(--rule, #25324a); border-radius: 10px; padding: 16px 16px 10px; margin-top: 16px; }
 .chartbox h3 { font-size: 16px; }
 .chartbox .cap { color: var(--faint, #7d89a1); font-size: 13.5px; margin: 4px 0 8px; }
@@ -154,14 +154,21 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
   </main>
 
   <footer class="dw-foot">
-    <span>© 2026 Dawson Wilhelmi</span>
-    <span>Hosted on GitHub Pages</span>
+    <span>© Dawson Wilhelmi</span><nav aria-label="Contact"><a href="/dawson-wilhelmi-resume.pdf">Résumé</a><a href="mailto:work@dawsonwilhelmi.com">Email</a><a href="https://www.linkedin.com/in/dawsonwilhelmi/" rel="me">LinkedIn</a></nav>
   </footer>
 </div>
 <script>
 (function () {
   fetch('/m5-forecast/data.json').then(function (r) { return r.json(); }).then(function (d) {
-    var W = 920, H = 360, L = 58, R = 12, T = 18, B = 40;
+   var el = document.getElementById('chart'), wrap = el.parentElement, lastNarrow = null, lastW = 0;
+   var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; wrap.appendChild(tip);
+   // On a wide screen the chart is one 920-unit drawing that scales with the page. On a phone it is drawn at the
+   // screen's own width instead, so the labels stay 12px and the chart does not scroll sideways.
+   function draw() {
+    var cw = wrap.clientWidth || 920, narrow = cw < 600;
+    if (narrow === lastNarrow && (!narrow || cw === lastW)) return;
+    lastNarrow = narrow; lastW = cw; tip.hidden = true;
+    var W = narrow ? Math.max(300, cw) : 920, H = narrow ? 300 : 360, L = narrow ? 40 : 58, R = 12, T = 18, B = 40;
     var n = d.actual.length, f0 = n - d.forecast.length;
     var hi = Math.max.apply(null, d.actual.concat(d.forecast, d.snaive));
     var lo = Math.min.apply(null, d.actual.concat(d.forecast, d.snaive));
@@ -178,11 +185,12 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
       s += '<text x="' + (L - 8) + '" y="' + (y(g) + 4) + '" text-anchor="end" font-size="12" fill="var(--faint, #7d89a1)" font-family="var(--f-mono)">' + (g / 1000) + 'k</text>';
     }
     s += '<rect x="' + x(f0) + '" y="' + T + '" width="' + (x(n - 1) - x(f0)) + '" height="' + (H - T - B) + '" fill="rgba(124,199,242,.05)"/>';
-    s += '<text x="' + (x(f0) + 8) + '" y="' + (T + 16) + '" font-size="12.5" fill="var(--faint, #7d89a1)">28 days the model never saw</text>';
+    s += narrow ? '<text x="' + (W - R - 6) + '" y="' + (T + 16) + '" text-anchor="end" font-size="12.5" fill="var(--faint, #7d89a1)" paint-order="stroke" stroke="var(--ink-2, #0e1422)" stroke-width="4">28 days the model never saw</text>'
+      : '<text x="' + (x(f0) + 8) + '" y="' + (T + 16) + '" font-size="12.5" fill="var(--faint, #7d89a1)">28 days the model never saw</text>';
     var k;
-    for (k = 0; k < n; k += 14) {
+    for (k = 0; k < n; k += narrow ? 28 : 14) {
       var dt = new Date(d.dates[k] + 'T12:00:00');
-      s += '<text x="' + x(k) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="12" fill="var(--faint, #7d89a1)">' + dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</text>';
+      s += '<text x="' + x(k) + '" y="' + (H - 14) + '" text-anchor="' + (narrow && k === 0 ? 'start' : 'middle') + '" font-size="12" fill="var(--faint, #7d89a1)">' + dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</text>';
     }
     s += '<path d="' + line(d.snaive, f0) + '" fill="none" stroke="var(--faint, #7d89a1)" stroke-width="1.6" stroke-dasharray="5 4" opacity=".9"/>';
     s += '<path d="' + line(d.actual, 0) + '" fill="none" stroke="var(--paper, #eef2f8)" stroke-width="1.8"/>';
@@ -190,10 +198,8 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
     s += '<g class="ch" style="display:none"><line y1="' + T + '" y2="' + (H - B) + '" stroke="var(--faint, #7d89a1)"/><circle r="4.5" fill="var(--paper, #eef2f8)" stroke="var(--ink-2, #0e1422)" stroke-width="2"/><circle r="4.5" fill="var(--steel, #7cc7f2)" stroke="var(--ink-2, #0e1422)" stroke-width="2"/></g>';
     s += '<rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/>';
     s += '</svg>';
-    var el = document.getElementById('chart');
     el.innerHTML = s;
-    var wrap = el.parentElement, svg = el.firstChild;
-    var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; wrap.appendChild(tip);
+    var svg = el.firstChild;
     var ch = svg.querySelector('.ch'), dots = ch.querySelectorAll('circle');
     var fm = function (v) { return Math.round(v).toLocaleString('en-US'); };
     var move = function (e) {
@@ -217,6 +223,9 @@ tr.mine td { color: var(--paper, #eef2f8); background: linear-gradient(90deg, rg
     };
     svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move);
     svg.addEventListener('pointerleave', function () { ch.style.display = 'none'; tip.hidden = true; });
+   }
+   draw();
+   var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(draw, 150); });
   });
 })();
 </script>
