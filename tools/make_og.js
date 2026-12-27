@@ -20,7 +20,7 @@ const SITE = "dawsonwilhelmi.com";
    wait: something that is only on the page once it has started drawing.  done: true once it has finished (optional). */
 const CARDS = [
   { out: "og/home.png", title: "Dawson Wilhelmi", line: "Purchasing and supply chain tools",
-    sub: "Controller · B.S. in Global Supply Chain Management", url: SITE,
+    sub: "Controller · B.S. in Business Administration with a focus in Global Supply Chain Management", url: SITE,
     page: "/", at: "#stage", up: 14, wait: "#stage svg" },
   { out: "og/market-watch.png", title: "Industry Market Watch", line: "80 monthly costs for 17 industries, each with a 6-month forecast and a rating",
     url: SITE + "/market-watch", page: "/market-watch/", at: "#ind", up: 64, wait: "#ind tbody tr" },
@@ -48,7 +48,7 @@ html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; backgrou
 .who { font: 600 26px/1.2 var(--f-head); color: var(--paper); }
 h1 { font: 600 ${c.sub ? 76 : 62}px/1.06 var(--f-head); letter-spacing: -0.02em; color: var(--paper); margin: auto 0 20px; }
 .line { font: 400 28px/1.36 var(--f-body); color: var(--pencil); margin: 0; }
-.sub { font: 400 22px/1.4 var(--f-body); color: var(--faint); margin: 14px 0 0; }
+.sub { font: 400 22px/1.4 var(--f-body); color: var(--faint); margin: 14px 0 0; text-wrap: pretty; }
 .url { margin-top: auto; font: 400 18px/1 var(--f-num); color: var(--steel); white-space: nowrap; }
 .view { position: absolute; left: 556px; top: 78px; width: 740px; height: 640px; border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; background: var(--ink); box-shadow: 0 24px 70px rgba(0, 0, 0, .55); }
 .view img { display: block; width: 100%; }
